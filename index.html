@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1b1a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>KAYATO Stereo System</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>KAYATO Stereo System</h1>
+  <p>Alle Geräte sind eingeschaltet: eine Quelle wählen und abspielen.</p>
+  <nav class="appbar" aria-label="Ansicht">
+    <button id="unitsBtn" aria-haspopup="true" title="Geräte ein- und ausblenden">Geräte ▾</button>
+    <span id="profBar" class="profbar" role="group" aria-label="Geräte-Profile"></span>
+    <button id="zoomOut" title="Verkleinern (−)" aria-label="Verkleinern">−</button>
+    <button id="zoomFit" title="Ganze Anlage einpassen (0)">Einpassen</button>
+    <button id="zoomIn" title="Vergrößern (+)" aria-label="Vergrößern">+</button>
+    <button id="pinBtn" class="ov-only" aria-pressed="false" title="Immer im Vordergrund">Oben halten</button>
+    <button id="quitBtn" class="ov-only" title="App beenden" aria-label="App beenden">×</button>
+    <button id="haBtn" class="ov-only" hidden title="Hi-Fi-Anlage ein-/ausschalten (Steckdose über Home Assistant)"><span class="led" id="haLed"></span><span id="haName">ANLAGE</span></button><button id="haMonBtn" class="ov-only" hidden title="Monitorboxen ein-/ausschalten (über Home Assistant)"><span class="led" id="haMonLed"></span><span id="haMonName">MONITOR</span></button>
+    <button id="setBtn" aria-haspopup="true" title="Einstellungen: Helligkeit und Kontrast der Oberfläche" aria-label="Einstellungen">⚙</button>
+    <button id="helpBtn" aria-expanded="false" aria-controls="notes" title="Bedienungsanleitung ein-/ausklappen (?)">Anleitung ▸</button>
+  </nav>
+</header>
+<div id="view"><div id="stage"><div id="rack">
+
+<!-- ================= PL-333 TURNTABLE ================= -->
+<section class="unit" id="tt" aria-label="Plattenspieler KAYATO PL-333">
+  <div id="ttPlate">
+    <svg id="ttSvg" width="1140" height="560" viewBox="0 0 1140 560"></svg>
+  </div>
+  <div id="ttFront">
+    <!-- front strip as on the PL-333: SH ROTOR print · SPEED slide · logo and model · ARM-ELEVATION slide · SIZE slide · long PLAY/STOP bar.
+         The original has no power switch (it hangs on the stack's switched socket): the hidden button only keeps the stack's on/off logic. -->
+    <button class="btn pw" id="ttPower" title="Netzschalter" style="display:none"></button>
+    <div class="t gold" style="left:30px;top:16px;font-style:italic;font-weight:700;line-height:1.25;font-size:7px">SH ROTOR<br>DC SERVO<br>MOTOR</div>
+    <div class="slide" id="ttSpeed" title="SPEED: 33⅓ oder 45 U/min" style="left:132px;top:14px;width:94px;height:17px"><i></i></div>
+    <div class="t" style="left:134px;top:35px">33</div><div class="t" style="left:216px;top:35px">45</div>
+    <div class="slbr" style="left:149px;top:38px;width:64px"></div>
+    <div class="t c" style="left:181px;top:45px">SPEED</div>
+    <div class="logo gold" style="left:281px;top:12px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+    <div class="t" style="left:283px;top:36px;letter-spacing:.12em">FULL-AUTOMATIC STEREO TURNTABLE</div>
+    <div class="model" style="left:484px;top:24px;font-size:17px">PL-333</div>
+    <div class="slide" id="ttCue" title="ARM-ELEVATION: Tonarm heben (UP) oder absenken (DOWN)" style="left:601px;top:14px;width:126px;height:17px"><i></i></div>
+    <div class="t" style="left:601px;top:35px">DOWN</div><div class="t" style="left:715px;top:35px">UP</div>
+    <!-- as printed on the PL-333 (photo): a short mark from DOWN to the middle, a long one from two thirds to UP, the label under them -->
+    <div class="slbr" style="left:634px;top:38px;width:22px;border-left:0"></div><div class="slbr" style="left:684px;top:38px;width:28px;border-right:0"></div>
+    <div class="t c" style="left:672px;top:45px">ARM-ELEVATION</div>
+    <div class="t" style="left:806px;top:20px">17</div><div class="t" style="left:929px;top:20px">30</div>
+    <div style="left:821px;top:12px;width:105px;height:21px;border:1px solid var(--gold);opacity:.6"></div>
+    <div class="slide" id="ttSize" title="SIZE: Plattengröße für das automatische Aufsetzen (17 cm Single oder 30 cm LP)" style="left:826px;top:14px;width:95px;height:17px"><i></i></div>
+    <div class="t c" style="left:873px;top:38px">SIZE</div>
+    <!-- TITLE: artist and title on the sleeve and the label, shown or hidden (an addition, not on the original) -->
+    <button class="btn slim" id="ttPrint" title="TITLE: Interpret und Titel auf der Hülle und dem Etikett zeigen oder ausblenden." style="left:838px;top:51px;width:70px;height:12px;font-size:6px">TITLE</button><button class="btn slim" id="ttYt" title="YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft." style="left:760px;top:51px;width:70px;height:12px;font-size:6px">YT SEARCH</button><div class="led" id="ttPrintLed" style="left:896px;top:54.5px;pointer-events:none"></div>
+    <!-- NOISE: level of the surface noise, centred under PLAY/STOP (an addition, not on the original) -->
+    <input type="range" id="ttNoise" class="rng" min="0" max="1" step="0.01" aria-label="Rauschen der Platte" title="NOISE: Lautstärke des Plattenrauschens, nur zu hören, während Musik spielt (Doppelklick = Mitte)." style="left:981px;top:50px;width:70px">
+    <div class="t" style="left:1056px;top:55px">NOISE</div>
+    <button class="btn" id="ttStart" title="PLAY/STOP: Start mit automatischem Aufsetzen, Stopp mit Rückführung" style="left:958px;top:16px;width:144px;height:13px"></button>
+    <div class="t c" style="left:1030px;top:38px">PLAY/STOP</div>
+  </div>
+  <div id="lid" title="Haube öffnen"><div id="lidBox"><div class="lf bk"></div><div class="lf sl"></div><div class="lf sr"></div><div class="lf top"><div id="lidBadge"><img src="assets/kayato-badge.webp" alt="" draggable="false"></div></div><div class="lf fr"></div></div></div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= GR-777 EQUALIZER ================= -->
+<section class="unit off" id="eq" style="height:194px" aria-label="Grafik-Equalizer KAYATO GR-777">
+  <div class="logo" style="left:29.5px;top:12px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+  <div class="t" style="left:142.5px;top:18px">STEREO GRAPHIC EQUALIZER</div><div class="model" style="left:292.9px;top:9px">GR-777</div>
+  <div class="t gold" style="right:36px;top:17px;font-style:italic;font-size:7px;font-weight:700">DOUBLE SPECTRUM ANALYZER</div>
+  <!-- IR in place of the remote sensor window: a GR-777 follows this curve by infrared -->
+  <button class="btn slim" id="eqIr" title="IR: ein Pioneer GR-777 folgt dieser Kurve per Infrarot (über Home Assistant). Lang drücken: ABGLEICH und Einstellungen." style="left:48.2px;top:60px;width:70.8px;height:14px;font-size:6px">IR</button><div class="led" id="eqIrLed" style="left:108.6px;top:64.5px;pointer-events:none"></div>
+  <div class="led" id="eqPowerLed" style="left:80.1px;top:94px"></div><div class="t c" style="left:85.5px;top:108px">POWER</div>
+  <button class="btn pw" id="eqPower" title="Netzschalter" style="left:47.5px;top:128px;width:76px;height:42px"></button>
+  <div class="vfd" style="left:156.3px;top:28px;width:948.3px;height:74px">
+    <canvas id="eqCanL" width="240" height="44" style="left:61.9px;top:4px;width:240px;height:44px"></canvas>
+    <canvas id="eqCanR" width="240" height="44" style="left:651.5px;top:4px;width:240px;height:44px"></canvas>
+    <div id="eqScaleL"></div><div id="eqScaleR"></div>
+    <div style="left:340.0px;top:0;width:268.3px;height:74px;border-left:1px solid #1d2422;border-right:1px solid #1d2422"></div>
+    <div class="led" id="eqViMon" style="left:363.0px;top:4px"></div><div class="t c d" style="left:365.5px;top:21px">MONITOR</div>
+    <div class="led" id="eqViEq" style="left:433.8px;top:4px"></div><div class="t c d" style="left:436.3px;top:21px">EQUALIZER</div>
+    <div class="led" id="eqPreLed" style="left:508.5px;top:4px"></div><div class="t c d" style="left:511.0px;top:21px">PRESET</div>
+    <div class="led" id="eqPrgLed" style="left:580.2px;top:4px"></div><div class="t c d" style="left:582.7px;top:21px">PROGRAM</div>
+    <!-- preset legend as printed in the display: names of the factory presets, A–E for the own programs -->
+    <div class="vt c legend" id="eqViP0" style="left:368px;top:31px;font-size:7px">HEAVY</div><div class="vt c legend" id="eqViA0" style="left:368px;top:39px;font-size:7px">A</div>
+    <div class="vt c legend" id="eqViP1" style="left:421px;top:31px;font-size:7px">CLEAR</div><div class="vt c legend" id="eqViA1" style="left:421px;top:39px;font-size:7px">B</div>
+    <div class="vt c legend" id="eqViP2" style="left:474px;top:31px;font-size:7px">SOFT</div><div class="vt c legend" id="eqViA2" style="left:474px;top:39px;font-size:7px">C</div>
+    <div class="vt c legend" id="eqViP3" style="left:526px;top:31px;font-size:7px">VISUAL</div><div class="vt c legend" id="eqViA3" style="left:526px;top:39px;font-size:7px">D</div>
+    <div class="vt c legend" id="eqViP4" style="left:580px;top:31px;font-size:7px">VOCAL</div><div class="vt c legend" id="eqViA4" style="left:580px;top:39px;font-size:7px">E</div>
+    <div style="left:344.9px;top:47px;width:258.5px;height:24px;background:rgba(0,0,0,.35);border-radius:2px"></div>
+    <div class="vt" id="eqViMem" style="left:350.8px;top:48px;font-size:7px">MEMORY</div>
+    <div class="vt" id="eqViLink" style="left:350.8px;top:55px;font-size:7px">SET L&amp;R</div>
+    <div class="vt" id="eqViDisp" style="left:350.8px;top:62px;font-size:7px">SPA</div>
+    <div class="vtx" id="eqViName" style="left:410px;top:47px;width:188px;text-align:center;font-size:12px"></div>
+    <div class="vtx" id="eqViSub2" style="left:410px;top:61px;width:188px;text-align:center;font-size:8px"></div>
+  </div>
+  <div style="left:156.3px;top:104px;width:338.0px;height:18px;background:#0c0c0d;border-radius:1px;box-shadow:inset 0 1px 2px #000"></div>
+  <div style="left:766.6px;top:104px;width:338.0px;height:18px;background:#0c0c0d;border-radius:1px;box-shadow:inset 0 1px 2px #000"></div>
+  <div class="t c d" style="left:333.2px;top:110px">LEFT CHANNEL</div>
+  <div class="t c d" style="left:932.6px;top:110px">RIGHT CHANNEL</div>
+  <button class="btn" id="eqM0" style="left:499.2px;top:105px;width:50.1px;height:16px">HEAVY</button>
+  <button class="btn" id="eqM1" style="left:552.3px;top:105px;width:50.1px;height:16px">CLEAR</button>
+  <button class="btn" id="eqM2" style="left:605.4px;top:105px;width:50.1px;height:16px">SOFT</button>
+  <button class="btn" id="eqM3" style="left:657.5px;top:105px;width:50.1px;height:16px">VISUAL</button>
+  <button class="btn" id="eqM4" style="left:711.5px;top:105px;width:50.1px;height:16px">VOCAL</button>
+  <!-- DISPLAY bracket over SPA and EQ -->
+  <div class="t c" style="left:585.8px;top:121px">DISPLAY</div>
+  <div style="left:546px;top:129px;width:80px;height:4px;border:1px solid var(--print);border-bottom:0;opacity:.6"></div>
+  <button class="btn" id="eqMem" title="Speichern: drücken, dann innerhalb von 5 s eine der Tasten HEAVY … VOCAL (Platz A–E)" style="left:499.2px;top:134px;width:42.3px;height:14px">MEMORY</button>
+  <button class="btn" id="eqSpa" title="Anzeige: Spektrum-Analysator" style="left:542.5px;top:134px;width:42.3px;height:14px">SPA</button>
+  <button class="btn" id="eqEqd" title="Anzeige: Equalizer-Kurve" style="left:586.7px;top:134px;width:42.3px;height:14px">EQ</button>
+  <button class="btn" id="eqLink" title="Beide Kanäle gemeinsam einstellen" style="left:629.9px;top:134px;width:42.3px;height:14px">SET L&amp;R</button>
+  <button class="btn" id="eqFlat" title="Alle Bänder auf 0" style="left:674.2px;top:134px;width:42.3px;height:14px">FLAT</button>
+  <button class="btn" id="eqRev" title="Kurve umkehren: Anhebungen werden Absenkungen und umgekehrt" style="left:717.4px;top:134px;width:42.3px;height:14px">REV</button>
+  <div class="t c" style="left:551.3px;top:163px;line-height:1.15">TAPE MONITOR</div><button class="btn round" id="eqMon" title="Tape-Monitor: das Kassettendeck hinter dem Equalizer abhören" style="left:587.1px;top:159px;width:11px;height:11px"></button>
+  <div class="t c" style="left:627.0px;top:163px;line-height:1.15">EQUALIZER</div><button class="btn round" id="eqOn" title="Equalizer ein/aus (Bypass)" style="left:652.0px;top:159px;width:11px;height:11px"></button>
+  <div class="t c" style="left:690.9px;top:158px;line-height:1.15">PRESET/<br>PROGRAM</div><button class="btn round" id="eqMode" title="Speichertasten: Werks-Presets oder eigene Kurven A–E" style="left:717.8px;top:159px;width:11px;height:11px"></button>
+  <div id="eqBankL"></div><div id="eqBankR"></div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= F-550RDS TUNER ================= -->
+<section class="unit off" id="tuner" style="height:194px" aria-label="Tuner KAYATO F-550RDS">
+  <div class="logo" style="left:46px;top:16px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+  <div class="t" style="left:46px;top:42px">FM/AM DIGITAL SYNTHESIZER TUNER</div><div class="model" style="left:225px;top:32px">F-550RDS<div class="srmark" title="SR: KAYATO System Remote"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><rect x=".7" y="3.9" width="11.4" height="11.4"/><path d="M1.95 2.75H13.25V14.05"/><path d="M3.20 1.60H14.40V12.80"/><path d="M4.45 0.45H15.55V11.55"/></g><text x="6.4" y="12.6" text-anchor="middle" font-family="Georgia, serif" font-size="7.4" font-weight="700" fill="currentColor">SR</text></svg></div></div>
+  <div class="t c" style="left:181px;top:62px">STATION NAME</div><button class="btn round" id="tuName" title="STATION NAME: Namen für den Speicherplatz eingeben · in der Anzeige PTY: Programmtyp-Suche (PTY SEARCH)" style="left:173.5px;top:72px;width:15px;height:15px"></button>
+  <div class="t c" style="left:181px;top:92px">SEARCH/INPUT</div><div class="t c" style="left:181px;top:101px;color:#5aa8ff">PTY SEARCH</div>
+  <div class="t c" style="left:237px;top:62px">TUNE IN</div><button class="btn round" id="tuSearch" title="TuneIn-Sender suchen: Land und Genre wählen (optional), Name eingeben, Sender aus der Liste wählen; danach eine Stationstaste drücken zum Speichern" style="left:229.5px;top:72px;width:15px;height:15px"></button>
+  <div class="t c" style="left:237px;top:92px">SEARCH</div>
+  <div class="t c" style="left:294px;top:62px">DISPLAY MODE</div><button class="btn round" id="tuDisp" title="Anzeige: Frequenz · Sendername (PS) · Programmtyp (PTY)" style="left:286.5px;top:72px;width:15px;height:15px"></button>
+  <div class="t c" style="left:294px;top:92px">FREQ/PS/<span style="position:static;color:#5aa8ff">PTY</span></div>
+  <div class="t c" style="left:80px;top:102px">POWER</div><div class="led" id="tuPowerLed" style="left:77px;top:89px"></div>
+  <button class="btn pw" id="tuPower" title="Standby/Ein" style="left:43px;top:118px;width:76px;height:42px"></button>
+  <div class="t c" style="left:80px;top:166px">STANDBY/ON</div>
+  <div class="t c" style="left:183px;top:136px">MPX MODE</div><button class="btn slim" id="tuYt" title="YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft." style="left:161px;top:116px;width:97px;height:12px;font-size:6px">YT SEARCH</button>
+  <button class="btn" id="tuMpx" title="MPX: Auto (Stereo, Stummschaltung) / Mono" style="left:161px;top:146px;width:44px;height:15px"></button><div class="t c d" style="left:183px;top:166px">AUTO/MONO</div>
+  <div class="t c" style="left:236px;top:136px">ANT</div><button class="btn" id="tuAnt" title="Antenne A/B" style="left:214px;top:146px;width:44px;height:15px"></button><div class="t c d" style="left:236px;top:166px">A/B</div>
+  <div class="t c" style="left:289px;top:136px">RF ATT</div><button class="btn" id="tuAtt" title="HF-Abschwächer" style="left:267px;top:146px;width:44px;height:15px"></button>
+  <div class="vfd" id="tuDisplay" style="left:338px;top:24px;width:350px;height:150px">
+    <div class="seg" id="tuMain" style="left:22px;top:30px;font-size:44px;letter-spacing:4px"></div>
+    <div class="vt" id="tuViStation" style="left:290px;top:24px">STATION</div>
+    <div class="seg" id="tuNum" style="left:292px;top:38px;font-size:24px"></div>
+    <div class="vt" id="tuViClass" style="left:318px;top:42px;font-size:11px"></div>
+    <canvas id="tuSig" width="150" height="10" style="left:26px;top:82px;width:150px;height:10px"></canvas>
+    <div class="vt" style="left:26px;top:95px" id="tuViSig">SIGNAL</div>
+    <div class="vi" id="tuViAnt" style="left:190px;top:80px">ANT-A</div>
+    <div class="vi box" id="tuViNormal" style="left:230px;top:78px">NORMAL</div>
+    <div class="vi box" id="tuViAuto" style="left:302px;top:78px">AUTO</div>
+    <div class="vi" id="tuViTuned" style="left:190px;top:95px">TUNED</div>
+    <div class="vi box" id="tuViStereo" style="left:302px;top:93px">STEREO</div>
+    <div class="vi" id="tuViRds" style="left:230px;top:95px">RDS</div>
+    <div class="vi" id="tuViMemo" style="left:26px;top:12px">MEMORY</div>
+    <div class="vi" id="tuViAtt" style="left:80px;top:12px">RF ATT</div>
+    <div class="vi" id="tuViPty" style="left:130px;top:12px">PTY</div>
+    <div class="vi" id="tuViBand" style="left:180px;top:12px"></div>
+    <div class="np" id="tuNow" style="left:26px;top:104px;width:300px"></div>
+    <!-- below the glass, inside the same window: a black strip with the print (photo): RDS mark left, DDD text right -->
+    <div id="tuStrip" style="left:0;top:116px;width:346px;height:30px">
+      <div class="rdsmark" style="left:36px;top:3px"><svg viewBox="0 0 24 12" width="27" height="13.5" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7.4" cy="6" r="5"/><circle cx="16.6" cy="6" r="5"/></g><g fill="currentColor"><path d="M4.2 8.2a3.6 3.6 0 0 1 6.4-3.4a5 5 0 0 0-6.4 3.4z"/><path d="M13.4 8.2a3.6 3.6 0 0 1 6.4-3.4a5 5 0 0 0-6.4 3.4z"/></g></svg><span>R·D·S</span></div>
+      <div class="t strip" style="right:68px;top:8px">DIGITAL DIRECT DECODER</div><div class="t strip" style="right:68px;top:16.5px">36-STATION RANDOM PRESET</div>
+      <div class="t ddd" style="left:283px;top:8px">DDD</div>
+    </div>
+  </div>
+  <div class="t c" style="left:902px;top:22px">STATION CALL</div>
+  <div class="t c d" style="left:902px;top:32px">● 1~12 &nbsp; ●● 13~24 &nbsp; ●●● 25~36</div>
+  <div id="tuPresets" style="left:713px;top:45px;width:380px;height:72px"></div>
+  <div class="t c" style="left:776px;top:136px">BAND</div>
+  <button class="btn" id="tuFM" title="UKW" style="left:713px;top:147px;width:62px;height:20px">FM</button>
+  <button class="btn" id="tuAM" title="MW" style="left:777px;top:147px;width:62px;height:20px">AM</button>
+  <div class="t c" style="left:875px;top:136px">IF BAND</div>
+  <button class="btn" id="tuIf" title="IF BAND: NORMAL oder SUPER NARROW (schmalbandig, gegen Nachbarsender)" style="left:855px;top:148px;width:40px;height:15px"></button>
+  <div class="t c d" style="left:875px;top:168px">NORMAL</div><div class="t c d" style="left:875px;top:176px">SUPER NARROW</div>
+  <div class="t c" style="left:925px;top:136px">MEMORY</div>
+  <button class="btn" id="tuMem" title="Speichern: MEMORY, dann Stationstaste" style="left:905px;top:148px;width:40px;height:15px"></button>
+  <div class="t c" style="left:1025px;top:128px">TUNING</div>
+  <div class="t c" style="left:994px;top:138px">DOWN</div><div class="t c" style="left:1056px;top:138px">UP</div>
+  <button class="btn" id="tuDown" title="Abstimmen abwärts (halten = Suchlauf)" style="left:963px;top:148px;width:61px;height:20px"><span class="s">−</span></button>
+  <button class="btn" id="tuUp" title="Abstimmen aufwärts (halten = Suchlauf)" style="left:1026px;top:148px;width:61px;height:20px"><span class="s">+</span></button>
+  <div class="t c d" style="left:1025px;top:176px">3-SPEED ACCEL TUNING</div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= PD-7700 CD PLAYER ================= -->
+<section class="unit off" id="cd" style="height:294px" aria-label="CD-Spieler KAYATO PD-7700">
+  <div class="logo" style="left:46px;top:24px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+  <div class="t" style="left:46px;top:52px">COMPACT DISC PLAYER</div><div class="model" style="left:46px;top:64px">PD-7700</div>
+  <!-- IR: the keys go to a PD-7700 by infrared; same form as IR on the GR-777 -->
+  <button class="btn slim" id="cdIr" title="IR: die Tasten steuern einen Pioneer PD-7700 per Infrarot (über Home Assistant)." style="left:46.6px;top:118px;width:70.8px;height:14px;font-size:6px">IR</button><div class="led" id="cdIrLed" style="left:107px;top:122.5px;pointer-events:none"></div>
+  <div class="t c" style="left:82px;top:178px">STANDBY</div><div class="led" id="cdPowerLed" style="left:79px;top:190px"></div>
+  <div class="t c" style="left:82px;top:203px">POWER</div>
+  <button class="btn pw" id="cdPower" title="Standby/Ein" style="left:44px;top:214px;width:76px;height:42px"></button>
+  <div class="t c" style="left:82px;top:263px">STANDBY/ON</div>
+  <div class="vfd" id="cdDisplay" style="left:246px;top:28px;width:410px;height:94px">
+    <div class="vt" style="left:16px;top:8px">TRACK</div><div class="vt" style="left:92px;top:8px" id="cdViIdx">INDEX</div>
+    <div class="seg" id="cdTrack" style="left:14px;top:22px;font-size:40px"></div>
+    <div class="vt" id="cdViTotal" style="left:150px;top:8px">TOTAL</div><div class="vt" id="cdViRemain" style="left:186px;top:8px">REMAIN</div><div class="vt" id="cdViEach" style="left:228px;top:8px">EACH</div>
+    <div class="seg" id="cdTime" style="left:142px;top:22px;font-size:40px"></div>
+    <div class="vi" id="cdViPlay" style="left:16px;top:72px">▶</div><div class="vi" id="cdViPause" style="left:30px;top:72px">❚❚</div>
+    <div class="vi" id="cdViRep" style="left:50px;top:72px">REPEAT</div><div class="vi" id="cdViRep1" style="left:84px;top:72px">1</div>
+    <div class="vi" id="cdViRnd" style="left:96px;top:72px">RANDOM</div><div class="vi" id="cdViPgm" style="left:136px;top:72px">PGM</div>
+    <div class="vi" id="cdViScan" style="left:162px;top:72px">SCAN</div><div class="vi" id="cdViSync" style="left:192px;top:72px">SYNCHRO</div>
+    <div class="vi" id="cdViSpace" style="left:232px;top:72px">A.SPACE</div>
+    <div id="cdCal" style="left:290px;top:8px;width:112px;height:80px"></div>
+    <div class="np" id="cdNow" style="left:16px;top:82px;width:266px"></div>
+  </div>
+  <div id="cdTray" title="CD-Lade" style="left:252px;top:140px;width:398px;height:122px;border-radius:3px;background:linear-gradient(180deg,#151516,#0c0c0d);box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.08);cursor:pointer">
+    <div id="cdTrayIn" style="left:6px;top:6px;width:386px;height:110px;border-radius:2px;background:linear-gradient(180deg,#232325,#141415);transition:transform .7s ease,box-shadow .7s">
+      <svg viewBox="0 0 437.33334 268" style="left:156px;top:8px;width:74px;height:46px" aria-label="Compact Disc Digital Audio"><g
+     transform="matrix(1.3333333,0,0,-1.3333333,0,268)"><g
+       transform="scale(0.1)"><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 2923.55,1794.98 c -0.24,-9.21 -0.54,-16.77 -0.84,-19.48 -2.37,-20.75 0,-30.56 -59.83,-30.56 -59.83,0 -57.47,9.81 -59.83,30.56 -0.76,6.75 -1.48,43.7 -1.4,60.98 0.07,17.29 0.64,54.23 1.4,60.98 2.36,20.75 0,30.56 59.83,30.56 59.83,0 57.46,-9.81 59.83,-30.56 0.32,-2.83 0.6,-10.96 0.83,-20.73 h 81.84 c -0.52,18.54 -1.4,34.04 -2.32,42.12 -4.72,41.5 11.63,81.24 -140.09,81.24 -151.72,0 -135.37,-39.74 -140.09,-81.24 -1.53,-13.51 -2.95,-47.8 -2.81,-82.37 0.15,-34.57 1.28,-68.86 2.81,-82.37 4.72,-41.5 -11.63,-81.23 140.09,-81.23 151.72,0 135.37,39.73 140.09,81.23 0.9,7.89 1.65,22.88 2.16,40.87 h -81.67" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1953.15,1991.79 -79.85,-233.28 -79.85,233.28 -119.47,0.62 v -313.12 h 79.86 v 233.27 l 79.85,-233.27 h 79.86 l 79.22,233.27 v -233.27 h 79.85 v 313.12 l -119.47,-0.62" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 3023.3,1992.41 h 229.5 v -79.85 h -74.82 v -233.27 h -79.85 v 233.27 h -74.83 v 79.85" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 2407.75,1679.29 91.59,313.43 h 119.04 l 91.8,-313.43 h -79.85 l -18.86,64.76 h -104.78 l 14.85,50.93 h 74.84 l -37.1,127.64 -71.68,-243.33 h -79.85" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1481.68,1928.02 c 59.83,0 57.47,-9.81 59.83,-30.56 0.76,-6.75 1.33,-43.69 1.4,-60.98 0.07,-17.28 -0.64,-54.23 -1.4,-60.98 -2.36,-20.75 0,-30.56 -59.83,-30.56 -59.82,0 -57.47,9.81 -59.82,30.56 -0.77,6.75 -1.48,43.7 -1.41,60.98 0.07,17.29 0.64,54.23 1.41,60.98 2.35,20.75 0,30.56 59.82,30.56 l 0.09,72.07 c -151.71,0 -135.36,-39.74 -140.08,-81.24 -1.54,-13.51 -2.96,-47.8 -2.81,-82.37 0.14,-34.57 1.27,-68.86 2.81,-82.37 4.72,-41.5 -11.63,-81.23 140.08,-81.23 151.72,0 135.37,39.73 140.09,81.23 1.54,13.51 2.67,47.8 2.81,82.37 0.15,34.57 -1.27,68.86 -2.81,82.37 -4.72,41.5 11.63,81.24 -140.09,81.24 l -0.09,-72.07" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1212.07,1794.98 c -0.24,-9.21 -0.54,-16.77 -0.85,-19.48 -2.36,-20.75 0,-30.56 -59.83,-30.56 -59.82,0 -57.46,9.81 -59.82,30.56 -0.77,6.75 -1.48,43.7 -1.4,60.98 0.07,17.29 0.63,54.23 1.4,60.98 2.36,20.75 0,30.56 59.82,30.56 59.83,0 57.47,-9.81 59.83,-30.56 0.32,-2.83 0.61,-10.96 0.84,-20.73 h 81.84 c -0.53,18.54 -1.4,34.04 -2.32,42.12 -4.72,41.5 11.63,81.24 -140.09,81.24 -151.717,0 -135.37,-39.74 -140.09,-81.24 -1.53,-13.51 -2.95,-47.8 -2.81,-82.37 0.15,-34.57 1.28,-68.86 2.81,-82.37 4.72,-41.5 -11.627,-81.23 140.09,-81.23 151.72,0 135.37,39.73 140.09,81.23 0.89,7.89 1.65,22.88 2.15,40.87 h -81.66" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 2267.05,1750.9 -48.46,0.03 v 71.42 l 48.45,0.29 c 59.82,0 57.96,9.81 60.32,30.56 0.77,6.76 0.61,1.21 0.54,18.49 -0.08,17.29 0.23,11.35 -0.54,18.1 -2.36,20.75 -0.5,30.57 -60.32,30.57 l -48.47,-0.13 0.08,-240.63 h -80.01 v 312.81 h 128.41 c 151.71,0 135.08,-39.84 140.67,-81.23 0.66,-4.91 0.66,-27.54 0.66,-39.74 0,-9.81 0,-32.44 -0.66,-39.62 -3.83,-41.59 11.04,-80.92 -140.67,-80.92" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 3112.68,271.871 c 59.83,0 57.47,-9.808 59.83,-30.558 0.77,-6.754 1.33,-43.7 1.4,-60.985 0.08,-17.285 -0.63,-54.23 -1.4,-60.984 -2.36,-20.7502 0,-30.5588 -59.83,-30.5588 -59.82,0 -57.46,9.8086 -59.82,30.5588 -0.77,6.754 -1.48,43.699 -1.41,60.984 0.07,17.285 0.64,54.231 1.41,60.985 2.36,20.75 0,30.558 59.82,30.558 l 0.09,72.059 c -151.71,0 -135.36,-39.735 -140.08,-81.231 -1.54,-13.511 -2.96,-47.801 -2.81,-82.371 0.14,-34.57 1.27,-68.859 2.81,-82.3671 4.72,-41.4961 -11.63,-81.2343 140.08,-81.2343 151.72,0 135.37,39.7382 140.09,81.2343 1.54,13.5081 2.67,47.7971 2.81,82.3671 0.15,34.57 -1.27,68.86 -2.81,82.371 -4.72,41.496 11.63,81.231 -140.09,81.231 l -0.09,-72.059" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1848.85,26.168 91.59,313.434 h 119.04 l 91.8,-313.434 h -79.85 l -18.86,64.7656 h -104.78 l 14.85,50.9254 h 74.84 l -37.1,127.645 -71.68,-243.336 h -79.85" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1183.43,26.168 91.59,313.434 h 119.04 l 91.8,-313.434 h -79.85 l -18.87,64.7656 h -104.77 l 14.84,50.9254 h 74.84 l -37.09,127.645 -71.68,-243.336 h -79.85" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="M 447.602,336.258 V 23.1328 h -79.86 V 336.258 h 79.86" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="M 914.754,336.258 V 23.1328 H 834.906 V 336.258 h 79.848" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="M 957.199,336.258 H 1186.7 V 256.41 h -74.83 V 23.1328 h -79.84 V 256.41 h -74.831 v 79.848" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1609.23,102.355 v 233.903 h -79.86 V 22.8203 h 206.23 v 79.5347 h -126.37" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="M 2921.75,336.258 V 23.1328 h -79.84 V 336.258 h 79.84" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 2607.07,336.07 h 43.38 c 151.72,0 135.37,-39.925 140.09,-81.422 1.53,-13.507 2.96,-37.738 2.81,-72.308 -0.15,-34.57 -1.28,-64.461 -2.81,-77.973 -4.72,-41.4959 11.63,-81.2342 -140.09,-81.2342 H 2511.18 V 336.07 h 95.89 l -1.26,-71.961 -14.46,0.094 V 94.5625 l 59.01,0.6328 c 59.82,0 57.46,9.8087 59.82,30.5587 0.77,6.754 1.48,39.301 1.41,56.586 -0.07,17.289 -0.64,44.172 -1.41,50.926 -2.36,20.75 0,30.558 -59.82,30.558 l -44.55,0.285 1.26,71.961" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 2458.77,180.328 -0.09,155.934 h -81.59 V 180.328 c 0.07,-17.285 -0.64,-54.23 -1.41,-60.984 -2.36,-20.7502 0,-30.5588 -59.82,-30.5588 -59.82,0 -57.47,9.8086 -59.82,30.5588 -0.77,6.754 -1.36,43.699 -1.29,60.984 l 0.12,155.93 h -81.82 v -155.93 c 0.15,-34.57 1.28,-68.859 2.81,-82.3671 4.72,-41.4961 -11.63,-81.2343 140.09,-81.2343 151.72,0 135.37,39.7382 140.09,81.2343 1.53,13.5081 2.58,47.7971 2.73,82.3671" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 701.711,138.824 c -0.242,-9.207 -0.543,-16.769 -0.852,-19.48 -2.355,-20.7502 0,-30.5588 -59.824,-30.5588 -59.824,0 -57.465,9.8086 -59.824,30.5588 -0.77,6.754 -1.477,43.699 -1.406,60.984 0.074,17.285 0.636,54.231 1.406,60.985 2.359,20.75 0,30.558 59.824,30.558 59.824,0 57.469,-9.808 59.824,-30.558 0.325,-2.833 0.61,-0.907 0.836,-10.68 l 81.844,0.004 c -0.527,18.547 -1.406,23.984 -2.324,32.062 -4.719,41.496 11.629,81.231 -140.086,81.231 -151.719,0 -135.371,-39.735 -140.086,-81.231 -1.535,-13.511 -2.957,-47.801 -2.813,-82.371 0.149,-34.57 1.278,-68.859 2.813,-82.3671 4.715,-41.4961 -11.633,-81.2343 140.086,-81.2343 151.715,0 135.367,39.7382 140.086,81.2343 0.898,7.8911 1.656,22.8751 2.16,40.8631 h -81.664" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 640.938,189.125 v -50.301 h 142.437 v 50.301 H 640.938" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 130.387,336.07 h 43.383 c 151.718,0 135.371,-39.925 140.085,-81.422 1.54,-13.507 2.958,-37.738 2.813,-72.308 -0.148,-34.57 -1.273,-64.461 -2.813,-77.973 C 309.141,62.8711 325.488,23.1328 173.77,23.1328 H 34.4961 V 336.07 h 95.8909 l -1.258,-71.961 -14.461,0.094 V 94.5625 l 59.008,0.6328 c 59.824,0 57.465,9.8087 59.824,30.5587 0.77,6.754 1.48,39.301 1.406,56.586 -0.07,17.289 -0.636,44.172 -1.406,50.926 -2.359,20.75 0,30.558 -59.824,30.558 l -44.547,0.285 1.258,71.961" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 714.137,500.246 -499.821,0.582 c -72.32,0 -130.941,58.633 -130.941,130.945 v 760.797 c 0,72.32 58.621,130.94 130.941,130.94 l 312.821,0.36 c 37.562,0 68.027,30.45 68.027,68.02 l 0.914,304.19 c 0,15.74 12.77,28.51 28.512,28.51 h 183.387 c 15.742,0 28.519,-12.77 28.519,-28.51 l 1.883,-1367.424 c 0,-15.742 -12.77,-28.519 -28.512,-28.519 l -95.73,0.109 -2.328,-67.941 125.089,0.035 c 37.567,0 68.028,30.453 68.028,68.027 V 1925.14 c 0,37.56 -30.461,68.01 -68.028,68.01 H 596.301 c -37.563,0 -68.028,-30.45 -68.028,-68.01 l 0.344,-304.96 c 0,-15.74 -12.769,-28.52 -28.523,-28.52 l -285.778,0.52 c -110.25,0 -199.6246,-89.36 -199.6246,-199.61 V 631.773 c 0,-110.238 89.3746,-199.613 199.6246,-199.613 l 497.493,0.145 2.328,67.941" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 528.266,780.281 v 492.199 c 0,41.25 -33.442,74.69 -74.7,74.69 -41.246,0 -74.687,-33.44 -74.687,-74.69 V 741.176 c 0,-41.246 33.441,-74.696 74.687,-74.696 41.258,0 74.7,33.45 74.7,74.696 v 39.105 l 67.894,-2.324 v -36.781 c 0,-78.742 -63.844,-142.582 -142.594,-142.582 -78.738,0 -142.582,63.84 -142.582,142.582 v 531.304 c 0,78.74 63.844,142.59 142.582,142.59 78.75,0 142.594,-63.85 142.594,-142.59 V 777.957 l -67.894,2.324" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 1189.2,500.25 -93.54,-0.004 c -15.76,0 -28.52,12.777 -28.52,28.52 l 1.14,965.624 c 0,15.75 12.77,28.52 28.52,28.52 h 183.39 c 15.75,0 28.52,-12.77 28.52,-28.52 l 1.88,-965.613 c 0,-15.754 -12.77,-28.519 -28.51,-28.519 l -92.88,-0.008 v -67.664 l 119.91,-0.125 c 37.58,0 68.03,30.453 68.03,68.016 V 1523.45 c 0,37.56 -30.45,68.02 -68.03,68.02 H 1068.5 c -37.56,0 -68.01,-30.46 -68.01,-68.02 l -0.14,-1022.712 c 0,-37.574 30.22,-68.027 67.78,-68.027 l 121.07,-0.125 v 67.664" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 2053.17,1332.91 -201.47,0.28 c -62,0 -112.27,-50.27 -112.27,-112.26 0,-62 50.27,-112.27 112.27,-112.27 l 276.03,-0.75 c 72.31,0 130.94,-58.63 130.94,-130.941 l -0.92,-343.637 c 0,-72.324 -58.64,-130.941 -130.95,-130.941 l -547.94,-1 c -15.75,0 -28.52,12.777 -28.52,28.523 V 663 c 0,15.754 12.77,28.52 28.52,28.52 l 373.44,1.218 c 62,0 112.27,50.258 112.27,112.262 0,62 -50.27,112.258 -112.27,112.258 l -270.37,1.066 c -72.31,0 -130.94,58.633 -130.94,130.946 v 343.3 c 0,72.32 58.63,130.94 130.94,130.94 l 507.93,2.38 c 15.74,0 28.51,-12.78 28.51,-28.52 l 0.01,-136.12 c 0,-15.75 -12.77,-28.53 -28.52,-28.53 l -136.69,0.19 -2.33,-66.93 167.05,-0.05 c 37.57,0 68.03,30.23 68.03,67.79 l 0.26,190.68 c 0,37.57 -30.46,68.03 -68.03,68.03 l -536.22,-0.25 c -110.24,0 -199.61,-89.36 -199.61,-199.61 v -343.3 c 0,-110.239 89.37,-199.614 199.61,-199.614 l 270.37,0.461 c 24.93,0 45.13,-20.199 45.13,-45.117 0,-24.93 -20.2,-45.133 -45.13,-45.133 l -402.5,0.082 c -37.57,0 -68.01,-30.453 -68.01,-68.027 V 501.625 c 0,-37.574 30.44,-68.027 68.01,-68.027 l 577,0.121 c 110.24,0 199.61,89.363 199.61,199.613 l 0.93,343.637 c 0,110.231 -89.38,199.611 -199.61,199.611 l -276.03,-0.79 c -24.92,0 -45.12,20.21 -45.12,45.14 0,24.91 20.2,45.11 45.12,45.11 l 199.14,-0.06 2.33,66.93" /><path
+         style="fill:#d4b26a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         d="m 3068.5,1144.13 h 86.53 c 15.75,0 28.52,12.76 28.52,28.52 l -0.36,219.92 c 0,72.32 -58.62,130.94 -130.95,130.94 h -432.88 c -72.32,0 -130.96,-58.62 -130.96,-130.94 V 631.773 c 0,-72.312 58.64,-130.945 130.96,-130.945 h 432.88 c 72.33,0 130.95,58.633 130.95,130.945 l 0.36,209.11 c 0,15.754 -12.77,28.519 -28.52,28.519 h -163.31 c -15.74,0 -28.51,-12.765 -28.51,-28.519 l 0.92,-99.707 c 0,-78.742 -49.59,-142.582 -128.33,-142.582 -78.75,0 -128.33,63.84 -128.33,142.582 v 531.304 c 0,78.74 49.58,142.59 128.33,142.59 78.74,0 128.33,-63.85 128.33,-142.59 l -0.92,-99.83 c 0,-15.76 12.77,-28.52 28.51,-28.52 h 76.78 l -2.33,-68.56 h -102.74 c -37.56,0 -68.02,30.46 -68.02,68.02 l 0.82,128.89 c 0,41.25 -19.18,74.69 -60.43,74.69 -41.26,0 -60.44,-33.44 -60.44,-74.69 V 741.176 c 0,-41.246 19.18,-74.696 60.44,-74.696 41.25,0 60.43,33.45 60.43,74.696 l -0.82,128.762 c 0,37.562 30.46,68.027 68.02,68.027 h 220.52 c 37.58,0 68.03,-30.465 68.03,-68.027 l -0.12,-238.165 c 0,-110.238 -89.37,-199.613 -199.62,-199.613 h -432.88 c -110.25,0 -199.63,89.375 -199.63,199.613 v 760.797 c 0,110.25 89.38,199.61 199.63,199.61 h 432.88 c 110.25,0 199.62,-89.36 199.62,-199.61 l 0.12,-248.98 c 0,-37.56 -30.45,-68.02 -68.03,-68.02 h -117.78 l 2.33,68.56" /></g></g></svg>
+      <div class="t c" style="left:193px;top:64px">STABLE PLATTER MECHANISM</div>
+      <div style="left:30px;top:96px;width:326px;height:2px;background:linear-gradient(90deg,transparent,#c9a45a 20%,#c9a45a 80%,transparent)"></div>
+      <svg id="cdDisc" width="160" height="40" viewBox="0 0 160 40" style="left:113px;top:-2px;display:none"><ellipse cx="80" cy="20" rx="78" ry="18" fill="url(#cdg)"/><ellipse cx="80" cy="20" rx="12" ry="3" fill="#222"/><defs><linearGradient id="cdg" x1="0" x2="1"><stop offset="0" stop-color="#b8c4d6"/><stop offset=".3" stop-color="#f1e0ff"/><stop offset=".5" stop-color="#bfe9ff"/><stop offset=".7" stop-color="#ffe9b5"/><stop offset="1" stop-color="#9aa6b5"/></linearGradient></defs></svg>
+    </div>
+  </div>
+  <!-- PD-7700: keys 1–20, PROGRAM DELETE CHECK CLEAR >20, right column; CD-DECK SYNCHRO block; transport in a recessed bar -->
+  <div class="t" style="left:880px;top:20px">DIRECT LINEAR CONVERSION</div>
+  <div class="t gold" style="left:1040px;top:16px;font-style:italic;font-weight:700;font-size:9px">1-BIT DLC</div>
+  <div id="cdKeys" style="left:678px;top:36px;width:430px;height:80px"></div>
+  <div class="t gold" style="left:678px;top:119px;font-weight:700">CD-DECK SYNCHRO</div>
+  <div class="t c" style="left:964px;top:129px">EDIT</div>
+  <button class="btn" id="cdRandom" title="Zufallswiedergabe" style="left:678px;top:138px;width:76px;height:14px">RANDOM PLAY</button>
+  <button class="btn" id="cdScan" title="Hi-Lite Scan: 10 s aus jedem Titel" style="left:786px;top:138px;width:56px;height:14px">HI-LITE SCAN</button>
+  <button class="btn" id="cdSpace" title="Auto Space: 4 s Pause zwischen Titeln (für Kassettenaufnahmen)" style="left:845px;top:138px;width:56px;height:14px">AUTO SPACE</button>
+  <button class="btn" id="cdEdit" title="EDIT für Kassettenaufnahmen: einmal COMPU (Titel in CD-Reihenfolge auf Seite A und B verteilt), zweimal AUTO (jede Seite möglichst voll), dreimal aus" style="left:908px;top:138px;width:54px;height:14px;line-height:6px;font-size:6px;text-align:left;padding-left:5px">• COMPU<br>•• AUTO</button>
+  <button class="btn" id="cdFader" title="Time Fade: weich aus- und einblenden" style="left:965px;top:138px;width:54px;height:14px">TIME FADE</button>
+  <div class="t c" style="left:844px;top:159px">MANUAL SEARCH</div><div class="t c" style="left:964px;top:159px">TRACK SEARCH</div>
+  <button class="btn" id="cdPeak" title="Peak Search: lauteste Stelle suchen (zum Aussteuern)" style="left:678px;top:168px;width:76px;height:14px">PEAK SEARCH</button>
+  <button class="btn" id="cdRew" title="Suchlauf zurück (halten)" style="left:786px;top:168px;width:56px;height:14px"><span class="s" style="font-size:7px;margin:0">◀◀</span></button>
+  <button class="btn" id="cdFwd" title="Suchlauf vor (halten)" style="left:845px;top:168px;width:56px;height:14px"><span class="s" style="font-size:7px;margin:0">▶▶</span></button>
+  <button class="btn" id="cdPrev" title="Titel zurück" style="left:908px;top:168px;width:54px;height:14px"><span class="s" style="font-size:7px;margin:0">❙◀◀</span></button>
+  <button class="btn" id="cdNext" title="Titel vor" style="left:965px;top:168px;width:54px;height:14px"><span class="s" style="font-size:7px;margin:0">▶▶❙</span></button>
+  <button class="btn slim" id="cdYt" title="YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft." style="left:516px;top:268px;width:64px;height:13px;font-size:6.5px;opacity:.85">YT SEARCH</button>
+  <button class="btn slim" id="cdList" title="Titelliste anzeigen, Titel direkt anwählen" style="left:586px;top:268px;width:64px;height:13px;font-size:6.5px;opacity:.85">TITLE LIST</button>
+  <div class="keybar" style="left:674px;top:212px;width:88px;height:46px"></div>
+  <button class="btn key" id="cdOpen" title="Lade öffnen/schließen" style="left:678px;top:216px;width:80px;height:38px">OPEN/CLOSE<span class="s">▲</span></button>
+  <div class="keybar" style="left:780px;top:212px;width:242px;height:46px"></div>
+  <button class="btn key" id="cdStop" title="Stopp" style="left:784px;top:216px;width:57px;height:38px">STOP<span class="s"><i class="stopsq"></i></span></button>
+  <button class="btn key" id="cdPause" title="Pause" style="left:844px;top:216px;width:57px;height:38px">PAUSE<span class="s">❚❚</span></button>
+  <button class="btn key" id="cdPlay" title="Wiedergabe" style="left:904px;top:216px;width:114px;height:38px">PLAY<span class="s">▶</span></button>
+  <div class="t c" style="left:1072px;top:144px">PHONES</div><div class="t c" style="left:1072px;top:152px">LEVEL</div>
+  <div class="knob plain" id="cdLevel" title="Kopfhörerpegel" style="left:1058px;top:162px;width:28px;height:28px"><div class="cap"><i></i></div></div>
+  <div class="t d" style="left:1046px;top:192px">MIN</div><div class="t d" style="left:1086px;top:192px">MAX</div>
+  <div class="t c" style="left:1082px;top:216px">PHONES</div>
+  <div class="jack" id="cdPhones" title="Kopfhörer einstecken (Vorhören: Ausgabe unter ⚙ wählen)" style="left:1067px;top:227px"></div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= CT-737 MkII CASSETTE DECK ================= -->
+<section class="unit off" id="deck" style="height:294px" aria-label="Kassettendeck KAYATO CT-737 Mark II">
+  <div class="logo" style="left:46px;top:9px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+  <div class="t" style="left:168px;top:13px">STEREO CASSETTE DECK</div><div class="model" style="left:298px;top:2px">CT-737<small style="position:static;font-size:11px">MARK</small>II</div>
+  <div class="t c" style="left:80px;top:46px">POWER</div>
+  <button class="btn pw" id="dkPower" title="Netzschalter" style="left:46px;top:56px;width:68px;height:28px"></button>
+  <div class="led" id="dkPowerLed" style="left:118px;top:66px"></div>
+  <div class="t" style="left:50px;top:92px">▲OFF ▲ON</div>
+  <div class="t c" style="left:80px;top:104px">TIMER</div>
+  <div id="dkTimer" title="Timer-Schalter: REC · OFF · PLAY" style="left:46px;top:114px;width:68px;height:12px;background:#050505;border-radius:2px;cursor:pointer"><div id="dkTimerK" style="left:26px;top:1px;width:16px;height:10px;background:linear-gradient(#bbb,#666);border-radius:1px;transition:left .15s"></div></div>
+  <div class="t" style="left:44px;top:130px">REC</div><div class="t c" style="left:80px;top:130px">OFF</div><div class="t" style="left:100px;top:130px">PLAY</div>
+  <div class="t c" style="left:80px;top:166px">PHONES LEVEL</div>
+  <div class="knob plain" id="dkPhLevel" title="Kopfhörerpegel" style="left:66px;top:178px;width:28px;height:28px"><div class="cap"><i></i></div></div>
+  <div class="t d" style="left:50px;top:210px">MIN</div><div class="t d" style="left:96px;top:210px">MAX</div>
+  <div class="t c" style="left:80px;top:229px">PHONES</div>
+  <div class="jack" id="dkPhones" title="Kopfhörer einstecken (Vorhören: Ausgabe unter ⚙ wählen)" style="left:65px;top:241px"></div>
+  <div id="dkWell" title="Kassettenfach (bei offener Klappe klicken)" style="z-index:2;left:138px;top:24px;width:344px;height:248px;border-radius:3px;background:linear-gradient(180deg,#101011,#1a1a1b);box-shadow:inset 0 2px 5px #000;cursor:pointer">
+    <div id="dkDoor" style="left:6px;top:6px;width:332px;height:236px;border-radius:2px;background:var(--refl),var(--brush),linear-gradient(180deg,#2a2a2c,#18181a);transform-origin:50% 100%;transition:transform .45s ease">
+      <div style="left:10px;top:6px;width:312px;height:146px;border-radius:3px;background:rgba(10,10,12,.85);box-shadow:inset 0 0 8px #000;overflow:hidden">
+        <div class="cass" id="dkCass"><canvas id="dkCassCv" style="left:0;top:0;width:312px;height:146px"></canvas></div>
+      </div>
+      <div class="t c gold" style="left:166px;top:184px;font-size:11px;letter-spacing:.2em;font-weight:700">3-HEAD SYSTEM</div>
+      <div class="t c gold" style="left:166px;top:200px;font-style:italic;font-size:8px">DOLBY HX PRO</div>
+    </div>
+  </div>
+  <div class="t gold dolby" style="left:942px;top:12px;transform:translateX(-100%)"><span class="dd"><i></i><i></i></span><b><span>DOLBY B·C NR HX PRO</span></b></div>
+  <div class="vfd" id="dkDisplay" style="left:494px;top:30px;width:448px;height:108px">
+    <div class="seg" id="dkCounter" style="left:18px;top:18px;font-size:34px"></div>
+    <div class="vt" id="dkViMode" style="left:20px;top:58px">COUNTER</div>
+    <canvas id="dkMeter" width="300" height="34" style="left:130px;top:16px;width:300px;height:34px"></canvas>
+    <div class="vt on" id="dkScale" style="left:130px;top:6px;font-size:7px;color:rgba(80,240,210,.45);text-shadow:none">-∞ &nbsp;-30 &nbsp; -20 &nbsp; &nbsp;-10 &nbsp; -6 &nbsp; -4 &nbsp; -2 &nbsp; 0 &nbsp; +2 &nbsp;+4 &nbsp;+6 +8 dB</div>
+    <div class="vi" style="left:122px;top:20px">L</div><div class="vi" style="left:122px;top:38px">R</div>
+    <div class="vi box" id="dkViTape" style="left:390px;top:58px">METAL</div>
+    <div class="vi" id="dkViPeak" style="left:130px;top:58px">PEAK HOLD</div><div class="vi" id="dkViFine" style="left:172px;top:58px">FINE</div>
+    <div class="vi box" id="dkViHx" style="left:20px;top:78px">HX PRO</div>
+    <div class="vi" id="dkViDolby" style="left:70px;top:80px">DOLBY NR</div>
+    <div class="vi" id="dkViB" style="left:118px;top:80px">B</div><div class="vi" id="dkViC" style="left:130px;top:80px">C</div>
+    <div class="vi box" id="dkViMpx" style="left:150px;top:78px">MPX FILTER</div>
+    <div class="vi" id="dkViRec" style="left:220px;top:80px">● REC</div>
+    <div class="vi" id="dkViPlay" style="left:262px;top:80px">▶</div>
+    <div class="vi" id="dkViPause" style="left:276px;top:80px">❚❚</div>
+    <div class="vi" id="dkViMs" style="left:296px;top:80px">MS</div>
+    <div class="vi" id="dkViMon" style="left:320px;top:80px">SOURCE</div>
+    <div class="vi" id="dkViMem" style="left:360px;top:80px">MEMORY</div>
+    <div class="vi" id="dkViSync" style="left:200px;top:58px">SYNCHRO</div>
+    <div class="np" id="dkNow" style="left:20px;top:94px;width:410px"></div>
+  </div>
+  <!-- control row under the display, as on the CT-737 MkII: OPEN/CLOSE · COUNTER RESET MODE · TAPE RETURN · DOLBY NR ON/OFF B/C · MPX FILTER ON/OFF -->
+  <div class="t" style="left:496px;top:156px">OPEN/CLOSE</div>
+  <button class="btn" id="dkEject" title="Kassettenfach öffnen/schließen" style="left:494px;top:166px;width:58px;height:20px"><span class="s">▲</span></button>
+  <div class="t c" style="left:587px;top:156px">— COUNTER —</div><div class="t c" style="left:670px;top:156px">TAPE</div>
+  <button class="btn" id="dkReset" title="Zählwerk auf 0000" style="left:566px;top:167px;width:41px;height:17px">RESET</button>
+  <button class="btn" id="dkMode" title="Zählwerk / Bandzeit" style="left:608px;top:167px;width:41px;height:17px">MODE</button>
+  <button class="btn" id="dkReturn" title="TAPE RETURN: Rückspulen hält bei 0000 (Memory-Stop)" style="left:650px;top:167px;width:41px;height:17px">RETURN</button>
+  <div class="t c" style="left:745px;top:154px">— DOLBY NR —</div>
+  <div class="t c" style="left:724px;top:164px">ON/OFF</div><div class="t c" style="left:766px;top:164px">B/C</div>
+  <button class="btn slim" id="dkDolby" title="Dolby NR ein/aus" style="left:704px;top:174px;width:40px"></button>
+  <button class="btn slim" id="dkDolbyBC" title="Dolby B oder C" style="left:746px;top:174px;width:40px"></button>
+  <div class="t c" style="left:818px;top:154px">MPX FILTER</div><div class="t c" style="left:818px;top:164px">ON/OFF</div>
+  <button class="btn slim" id="dkMpx" title="MPX-Filter (bei UKW-Aufnahmen)" style="left:798px;top:174px;width:40px"></button>
+  <div class="t c" style="left:878px;top:156px">TITLE</div>
+  <div class="t c" style="left:925.5px;top:156px">YOUTUBE</div><button class="btn" id="dkYt" title="YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft." style="left:905px;top:167px;width:41px;height:17px">SEARCH</button>
+  <button class="btn" id="dkList" title="Titel auf dieser Seite anzeigen, Titel anwählen (spult hin und spielt)" style="left:858px;top:167px;width:41px;height:17px">LIST</button>
+  <!-- MS bracket over the wind keys -->
+  <div class="t" style="left:497px;top:209px">MS</div><div class="t" style="left:734px;top:209px">MS</div>
+  <div style="left:512px;top:213px;width:218px;height:1px;background:var(--print);opacity:.55"></div>
+  <div style="left:620px;top:210px;width:1px;height:4px;background:var(--print);opacity:.55"></div>
+  <!-- transport keys in two recessed bars -->
+  <div class="keybar" style="left:491px;top:220px;width:256px;height:46px"></div>
+  <button class="btn key" id="dkRew" title="Rückspulen · Doppelklick: Music Search zum vorigen Titel" style="left:495px;top:224px;width:47px;height:38px"><span class="s">◀◀</span></button>
+  <button class="btn key" id="dkStop" title="Stopp" style="left:545px;top:224px;width:73px;height:38px"><span class="s"><i class="stopsq"></i></span></button>
+  <button class="btn key" id="dkPlay" title="Wiedergabe" style="left:621px;top:224px;width:73px;height:38px"><span class="s">▶</span></button>
+  <button class="btn key" id="dkFf" title="Vorspulen · Doppelklick: Music Search zum nächsten Titel" style="left:697px;top:224px;width:47px;height:38px"><span class="s">▶▶</span></button>
+  <div class="keybar" style="left:753px;top:220px;width:164px;height:46px"></div>
+  <button class="btn key" id="dkRec" title="Aufnahme (startet in Aufnahmepause)" style="left:757px;top:224px;width:50px;height:38px"><span class="s"><i class="recdot"></i></span></button>
+  <button class="btn key" id="dkPause" title="Pause" style="left:810px;top:224px;width:50px;height:38px"><span class="s">❚❚</span></button>
+  <button class="btn key" id="dkMute" title="REC MUTE: 4 s Leerstelle aufnehmen" style="left:863px;top:224px;width:50px;height:38px"><span class="s"><i class="mute"></i></span></button>
+  <!-- right column: REC LEVEL, REC BALANCE, METER RANGE, MONITOR AUTO, REC CALIBRATION BIAS / LEVEL -->
+  <div class="t c" style="left:1035px;top:8px">REC LEVEL</div>
+  <div class="knob big" id="dkRecLevel" title="Aufnahmepegel" style="left:993px;top:35px;width:84px;height:84px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:1035px;top:142px">REC BALANCE</div>
+  <div class="knob" id="dkRecBal" title="Aufnahme-Balance (Doppelklick = Mitte)" style="left:1016px;top:163px;width:38px;height:38px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:979px;top:168px">METER</div><div class="t c" style="left:979px;top:176px">RANGE</div>
+  <button class="btn round" id="dkRange" title="METER RANGE: Pegelanzeige normal oder fein (um 0 dB gespreizt)" style="left:972px;top:188px;width:14px;height:14px"></button>
+  <div class="t c" style="left:979px;top:216px">MONITOR</div><div class="t c tbox" style="left:979px;top:225px">AUTO</div>
+  <button class="btn round" id="dkMon" title="MONITOR AUTO: bei Aufnahme Hinterbandkontrolle (TAPE), sonst Quelle (SOURCE)" style="left:972px;top:238px;width:14px;height:14px"></button>
+  <div class="t c" style="left:1065px;top:212px">REC CALIBRATION</div>
+  <div class="knob" id="dkBias" title="REC CALIBRATION BIAS: Vormagnetisierung fein" style="left:1021px;top:232px;width:28px;height:28px"><div class="cap"><i></i></div></div>
+  <div class="knob" id="dkCal" title="REC CALIBRATION LEVEL: Aufnahmeempfindlichkeit fein (±4 dB)" style="left:1080px;top:232px;width:28px;height:28px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:1035px;top:266px">BIAS</div><div class="t c" style="left:1094px;top:266px">LEVEL</div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= PDL-50 PRACTICE LOOP PLAYER (optional unit, LINE input) ================= -->
+<section class="unit off" id="lt" style="height:194px" aria-label="Loop-Player KAYATO PDL-50">
+  <div class="logo" style="left:46px;top:16px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+  <div class="t" style="left:46px;top:42px">PRACTICE LOOP PLAYER</div><div class="model" style="left:46px;top:54px">PDL-50</div>
+  <div class="t gold" style="left:46px;top:80px;font-style:italic;font-weight:700;font-size:6.5px">SPOTIFY CONNECT · A-B REPEAT</div>
+  <div class="t c" style="left:80px;top:88px;display:none"></div>
+  <div class="led" id="ltPowerLed" style="left:77px;top:100px"></div>
+  <button class="btn pw" id="ltPower" title="Standby/Ein" style="left:44px;top:112px;width:74px;height:40px"></button>
+  <div class="t c" style="left:80px;top:158px">STANDBY/ON</div>
+  <div class="knob" id="ltSpeed" title="TEMPO: Geschwindigkeit bei SLOW, 50–100 %, die Tonhöhe bleibt (Doppelklick = 75 %)" style="left:132px;top:114px;width:34px;height:34px"><div class="cap"><i></i></div></div>
+  <div class="led" id="ltSlowLed" style="left:195px;top:104px"></div>
+  <button class="btn" id="ltSlow" title="SLOW: langsamer abspielen mit dem TEMPO-Regler, ohne die Tonhöhe zu ändern (ein/aus)" style="left:180px;top:116px;width:38px;height:30px"></button>
+  <div class="t c" style="left:149px;top:158px">TEMPO</div><div class="t c" style="left:199px;top:158px">SLOW</div>
+  <div class="vfd" id="ltDisplay" style="left:232px;top:24px;width:378px;height:146px">
+    <div class="vt on" style="left:14px;top:8px">TRACK</div>
+    <div class="seg" id="ltTrack" style="left:12px;top:20px;font-size:32px"></div>
+    <div class="vt on" style="left:84px;top:8px">TIME</div>
+    <div class="seg" id="ltTime" style="left:82px;top:20px;font-size:32px"></div>
+    <div class="vi" id="ltViPlay" style="left:220px;top:10px">▶</div><div class="vi" id="ltViPause" style="left:234px;top:10px">❚❚</div>
+    <div class="vi" id="ltViLoop" style="left:252px;top:10px">LOOP</div>
+    <div class="vi" id="ltViA" style="left:280px;top:10px">IN</div><div class="vi" id="ltViB" style="left:295px;top:10px">OUT</div>
+    <div class="vi" id="ltViSp" style="left:318px;top:10px">SPOTIFY</div><div class="vi" id="ltViFile" style="left:318px;top:24px">FILE</div><div class="vi" id="ltViYt" style="left:287px;top:24px">VIDEO</div><div class="vi" id="ltViLine" style="left:352px;top:10px">INPUT</div><div class="vi" id="ltViSlow" style="left:352px;top:24px">SLOW</div>
+    <div class="vi" id="ltViMem" style="left:220px;top:24px">MEM</div><div class="vi" id="ltViM1" style="left:242px;top:24px">1</div><div class="vi" id="ltViM2" style="left:252px;top:24px">2</div><div class="vi" id="ltViM3" style="left:262px;top:24px">3</div><div class="vi" id="ltViM4" style="left:272px;top:24px">4</div>
+    <div class="vtx" id="ltA" style="left:220px;top:40px"></div><div class="vtx" id="ltB" style="left:298px;top:40px"></div>
+    <div class="vtx big" id="ltTitle" style="left:14px;top:66px;width:350px"></div>
+    <div class="vtx" id="ltList" style="left:14px;top:88px;width:350px"></div>
+    <canvas id="ltBar" width="362" height="14" style="left:8px;top:108px;width:362px;height:14px;cursor:pointer" title="Klick: an diese Stelle springen"></canvas>
+    <div class="vtx" id="ltKey" style="left:14px;top:128px;width:356px"></div>
+  </div>
+  <div class="t c" style="left:664px;top:22px">PLAYLIST</div><button class="btn" id="ltPlaylist" title="Spotify-Playlist wählen" style="left:642px;top:32px;width:44px;height:30px"></button>
+  <div class="t c" style="left:712px;top:22px">ALBUM</div><button class="btn" id="ltAlbum" title="Spotify-Album wählen" style="left:690px;top:32px;width:44px;height:30px"></button>
+  <div class="t c" style="left:760px;top:22px">SONG</div><button class="btn" id="ltSong" title="Einzelnen Spotify-Song wählen (Lieblingssongs oder Suche)" style="left:738px;top:32px;width:44px;height:30px"></button>
+  <div class="t c" style="left:808px;top:22px">FILE</div><button class="btn" id="ltFiles" title="Eigene Audiodateien abspielen (MP3, WAV, …)" style="left:786px;top:32px;width:44px;height:30px"></button>
+  <div class="t c" style="left:856px;top:22px">YOUTUBE</div><button class="btn" id="ltYt" title="YouTube-Video wählen: Link einfügen, Favoriten oder Suche; es läuft in einem eigenen Fenster" style="left:834px;top:32px;width:44px;height:30px"></button>
+  <button class="btn" id="ltPrev" title="Titel zurück (Titelanfang, dann voriger Titel)" style="left:884px;top:32px;width:50px;height:30px">◀◀ ❙</button>
+  <button class="btn" id="ltNext" title="Nächster Titel" style="left:938px;top:32px;width:50px;height:30px">❙ ▶▶</button>
+  <button class="btn" id="ltPlay" title="Wiedergabe / Pause" style="left:998px;top:24px;width:66px;height:40px">PLAY/PAUSE<span class="s">▶ ❚❚</span></button>
+  <div class="t c" style="left:1093px;top:22px">LIST</div><button class="btn" id="ltShow" title="Titelliste anzeigen, Titel direkt anwählen; lang drücken: Liste im eigenen Fenster" style="left:1070px;top:32px;width:46px;height:30px"></button>
+  <button class="btn slim" id="ltYs" title="YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft." style="left:1070px;top:70px;width:46px;height:12px;font-size:5.5px">YT SEARCH</button>
+  <div style="left:642px;top:86px;width:474px;height:1px;background:linear-gradient(90deg,transparent,#c9a45a 15%,#c9a45a 85%,transparent)"></div>
+  <div class="t gold" style="left:642px;top:94px;font-weight:700">A-B LOOP</div>
+  <button class="btn" id="ltIn" title="CUE IN: Loop-Anfang auf die gerade gehörte Stelle" style="left:642px;top:108px;width:82px;height:40px">CUE IN<span class="s">A</span></button>
+  <button class="btn" id="ltOut" title="CUE OUT: Loop-Ende setzen, der Loop läuft sofort" style="left:734px;top:108px;width:82px;height:40px">CUE OUT<span class="s">B</span></button>
+  <button class="btn slim" id="ltInL" title="Loop-Anfang 0,05 s früher" style="left:642px;top:154px;width:39px"></button><button class="btn slim" id="ltInR" title="Loop-Anfang 0,05 s später" style="left:685px;top:154px;width:39px"></button>
+  <button class="btn slim" id="ltOutL" title="Loop-Ende 0,05 s früher" style="left:734px;top:154px;width:39px"></button><button class="btn slim" id="ltOutR" title="Loop-Ende 0,05 s später" style="left:777px;top:154px;width:39px"></button>
+  <div class="t c d" style="left:661px;top:167px">◂</div><div class="t c d" style="left:704px;top:167px">▸</div><div class="t c d" style="left:753px;top:167px">◂</div><div class="t c d" style="left:796px;top:167px">▸</div>
+  <div class="t c" style="left:683px;top:176px">IN TRIM</div><div class="t c" style="left:775px;top:176px">OUT TRIM</div>
+  <div class="led" id="ltLoopLed" style="left:869px;top:98px"></div>
+  <button class="btn" id="ltLoop" title="Loop ein (springt an den Anfang) / aus (spielt weiter)" style="left:832px;top:108px;width:80px;height:40px">LOOP<span class="s">ON/OFF</span></button>
+  <button class="btn" id="ltClear" title="Loop-Punkte löschen" style="left:922px;top:108px;width:50px;height:40px">CLEAR</button>
+  <button class="btn slim" id="ltMem1" title="MEMORY 1: kurz drücken = Loop, Tempo und Tonhöhe dieses Songs abrufen, lang drücken = speichern" style="left:832px;top:154px;width:31px;height:11px"></button><button class="btn slim" id="ltMem2" title="MEMORY 2: kurz drücken = Loop, Tempo und Tonhöhe dieses Songs abrufen, lang drücken = speichern" style="left:868px;top:154px;width:31px;height:11px"></button><button class="btn slim" id="ltMem3" title="MEMORY 3: kurz drücken = Loop, Tempo und Tonhöhe dieses Songs abrufen, lang drücken = speichern" style="left:904px;top:154px;width:31px;height:11px"></button><button class="btn slim" id="ltMem4" title="MEMORY 4: kurz drücken = Loop, Tempo und Tonhöhe dieses Songs abrufen, lang drücken = speichern" style="left:940px;top:154px;width:31px;height:11px"></button>
+  <div class="t c d" style="left:847.5px;top:168px">1</div><div class="t c d" style="left:883.5px;top:168px">2</div><div class="t c d" style="left:919.5px;top:168px">3</div><div class="t c d" style="left:955.5px;top:168px">4</div><div class="t c" style="left:902px;top:176px">MEMORY</div>
+  <div class="knob" id="ltSemi" title="KEY: Tonhöhe in Halbtönen ±6, je Titel gemerkt (Doppelklick = 0)" style="left:1000px;top:110px;width:46px;height:46px"><div class="cap"><i></i></div></div>
+  <div class="knob" id="ltCents" title="FINE: Feinstimmung ±50 Cent, je Titel gemerkt. Mausrad/Pfeiltasten 1 Cent, Ziehen mit Shift zehnmal feiner, Doppelklick = 0" style="left:1080px;top:116px;width:34px;height:34px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:1023px;top:178px">KEY</div><div class="t c" style="left:1097px;top:178px">FINE</div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= N-737 NETWORK AUDIO PLAYER (optional unit, Spotify, TAPE 2 input) ================= -->
+<section class="unit off" id="np" style="height:206px" aria-label="Netzwerk-Player KAYATO N-737">
+  <div class="logo" style="left:46px;top:16px"></div>
+  <div class="t" style="left:46px;top:42px">NETWORK AUDIO PLAYER</div><div class="model" style="left:46px;top:54px">N-737</div>
+  <div class="t gold" style="left:46px;top:80px;font-style:italic;font-weight:700;font-size:5.7px">SPOTIFY CONNECT · HI-BIT 32</div>
+  <div class="led" id="npPowerLed" style="left:79px;top:104px"></div>
+  <button class="btn pw" id="npPower" title="Standby/Ein" style="left:44px;top:116px;width:76px;height:42px"></button>
+  <div class="t c" style="left:82px;top:164px">STANDBY/ON</div>
+  <!-- colour screen: the cover -->
+  <div id="npScreen" style="left:176px;top:22px;width:150px;height:150px"><div id="npArt"></div></div>
+  <div class="t c" style="left:251px;top:180px">COLOR DISPLAY</div>
+  <div class="vfd" id="npDisplay" style="left:342px;top:22px;width:410px;height:160px">
+    <div class="vt on" style="left:14px;top:8px">TRACK</div>
+    <div class="seg" id="npTrack" style="left:12px;top:20px;font-size:30px"></div>
+    <div class="vt on" id="npViEl" style="left:96px;top:8px">ELAPSED</div><div class="vi" id="npViRem" style="left:134px;top:8px">REMAIN</div>
+    <div class="seg" id="npTime" style="left:94px;top:20px;font-size:30px"></div>
+    <div class="vi" id="npViPlay" style="left:232px;top:10px">▶</div><div class="vi" id="npViPause" style="left:246px;top:10px">❚❚</div>
+    <div class="vi" id="npViShuf" style="left:266px;top:10px">SHUFFLE</div><div class="vi" id="npViRep" style="left:306px;top:10px">REPEAT</div><div class="vi" id="npViRep1" style="left:340px;top:10px">1</div>
+    <div class="vi" id="npViSp" style="left:362px;top:10px">SPOTIFY</div>
+    <div class="vi" id="npViLike" style="left:232px;top:26px">♥ LIKED</div><div class="vi" id="npViQ" style="left:266px;top:26px">QUEUE</div>
+    <div class="vi" id="npViCon" style="left:306px;top:26px">CONNECT</div><div class="vi" id="npViIn" style="left:362px;top:26px">INPUT</div>
+    <div class="vtx" id="npSrc" style="left:232px;top:42px;width:166px"></div>
+    <div class="vtx big" id="npTitle" style="left:14px;top:62px;width:384px"></div>
+    <div class="vtx" id="npArtist" style="left:14px;top:84px;width:384px"></div>
+    <div class="vtx" id="npAlbumTx" style="left:14px;top:100px;width:384px"></div>
+    <canvas id="npBar" width="384" height="10" style="left:13px;top:120px;width:384px;height:10px;cursor:pointer" title="Klick: an diese Stelle springen"></canvas>
+    <div class="vtx" id="npMsg" style="left:14px;top:138px;width:384px"></div>
+  </div>
+  <!-- sources -->
+  <div class="t c" style="left:798px;top:22px">PLAYLIST</div><button class="btn" id="npPlaylist" title="Spotify-Playlist wählen (eigene oder Suche)" style="left:770px;top:32px;width:56px;height:28px"></button>
+  <div class="t c" style="left:862px;top:22px">ALBUM</div><button class="btn" id="npAlbum" title="Spotify-Album wählen (gespeicherte oder Suche)" style="left:834px;top:32px;width:56px;height:28px"></button>
+  <div class="t c" style="left:926px;top:22px">TRACK</div><button class="btn" id="npSong" title="Einzelnen Titel oder alle Lieblingssongs wählen (Suche)" style="left:898px;top:32px;width:56px;height:28px"></button>
+  <div class="t c" style="left:990px;top:22px">ARTIST</div><button class="btn" id="npArtistKey" title="Top-Titel des Künstlers, das ganze Album des Songs oder einen Künstler suchen" style="left:962px;top:32px;width:56px;height:28px"></button>
+  <div class="t c" style="left:1054px;top:22px">RECENT</div><button class="btn" id="npRecent" title="Zuletzt gehörte Titel" style="left:1026px;top:32px;width:56px;height:28px"></button>
+  <!-- transport -->
+  <button class="btn" id="npPrev" title="Titelanfang, dann voriger Titel" style="left:770px;top:72px;width:56px;height:36px">◀◀ ❙</button>
+  <button class="btn" id="npPlay" title="Wiedergabe / Pause" style="left:834px;top:72px;width:84px;height:36px">PLAY/PAUSE<span class="s">▶ ❚❚</span></button>
+  <button class="btn" id="npStop" title="Stopp (zurück an den Titelanfang)" style="left:926px;top:72px;width:56px;height:36px"><i class="stopsq"></i></button>
+  <button class="btn" id="npNext" title="Nächster Titel (erst die Warteschlange)" style="left:990px;top:72px;width:56px;height:36px">❙ ▶▶</button>
+  <div class="t c" style="left:1077px;top:62px">LIST</div><button class="btn" id="npList" title="Titelliste mit Suche, Titel direkt anwählen" style="left:1054px;top:72px;width:46px;height:24px"></button>
+  <button class="btn slim" id="npYt" title="YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft." style="left:1054px;top:99px;width:46px;height:11px;font-size:5.5px">YT SEARCH</button>
+  <!-- modes -->
+  <div class="t c" style="left:795px;top:120px">SHUFFLE</div>
+  <button class="btn" id="npShuf" title="Zufällige Reihenfolge ein/aus" style="left:770px;top:132px;width:50px;height:24px"></button>
+  <div class="t c" style="left:851px;top:120px">REPEAT</div>
+  <button class="btn" id="npRep" title="Wiederholen: aus, alle, ein Titel" style="left:826px;top:132px;width:50px;height:24px"></button>
+  <div class="t c" style="left:907px;top:120px">♥ LIKE</div>
+  <button class="btn" id="npLike" title="Song in den Lieblingssongs speichern / entfernen" style="left:882px;top:132px;width:50px;height:24px"></button>
+  <div class="t c" style="left:963px;top:120px">QUEUE</div>
+  <button class="btn" id="npQueue" title="Warteschlange: Titel als Nächstes spielen" style="left:938px;top:132px;width:50px;height:24px"></button>
+  <div class="t c" style="left:1019px;top:120px">TIME</div>
+  <button class="btn" id="npTimeKey" title="Zeitanzeige: gespielt / Rest" style="left:994px;top:132px;width:50px;height:24px"></button>
+  <div class="t c" style="left:1075px;top:120px">DIMMER</div>
+  <button class="btn" id="npDim" title="Anzeigen dunkler / hell" style="left:1050px;top:132px;width:50px;height:24px"></button>
+  <!-- favourites -->
+  <div class="t gold" style="left:770px;top:172px;font-weight:700">FAVORITE</div>
+  <button class="btn slim" id="npFav1" style="left:830px;top:171px;width:38px;height:11px"></button><button class="btn slim" id="npFav2" style="left:875px;top:171px;width:38px;height:11px"></button><button class="btn slim" id="npFav3" style="left:920px;top:171px;width:38px;height:11px"></button><button class="btn slim" id="npFav4" style="left:965px;top:171px;width:38px;height:11px"></button><button class="btn slim" id="npFav5" style="left:1010px;top:171px;width:38px;height:11px"></button><button class="btn slim" id="npFav6" style="left:1055px;top:171px;width:38px;height:11px"></button>
+  <div class="t c" style="left:849px;top:188px">1</div><div class="t c" style="left:894px;top:188px">2</div><div class="t c" style="left:939px;top:188px">3</div><div class="t c" style="left:984px;top:188px">4</div><div class="t c" style="left:1029px;top:188px">5</div><div class="t c" style="left:1074px;top:188px">6</div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= Z-5500 SPEAKER CONTROL (optional unit, KAYATO-style front for the Z-5500 speakers, controlled by infrared) =================
+     IR only: every key sends the learned code of the Z-5500 remote through Home Assistant and the Broadlink; the display shows what was sent -->
+<section class="unit" id="zs" style="height:112px" aria-label="Lautsprechersystem Z-5500 (Infrarot)">
+  <!-- low like the A-676 compact view: emblem, name and POWER left, display, keys, level rockers, VOLUME -->
+  <div class="logo" style="left:30px;top:12px"></div>
+  <div class="model" style="left:112px;top:8px;font-size:17px">Z-5500</div>
+  <div class="t" style="left:30px;top:29px;font-size:5px">DIGITAL 5.1 SPEAKER SYSTEM</div>
+  <div class="led" id="zsLed" style="left:66px;top:38px" title="leuchtet kurz, während ein Befehl gesendet wird"></div>
+  <button class="btn pw" id="zsPower" title="Ein/Aus einer Logitech Z-5500 per Infrarot (power: schaltet um)" style="left:30px;top:48px;width:76px;height:42px"></button>
+  <div class="t c" style="left:68px;top:95px">POWER</div>
+  <div class="vfd" id="zsDisplay" style="left:196px;top:10px;width:420px;height:92px">
+    <div class="vt" id="zsViDirect" style="left:18px;top:7px">DIRECT</div><div class="vt" id="zsViOptical" style="left:66px;top:7px">OPTICAL</div><div class="vt" id="zsViCoax" style="left:122px;top:7px">COAX</div>
+    <div class="vt" id="zsViEffect" style="left:250px;top:7px">EFFECT</div><div class="vt" id="zsViSet" style="left:298px;top:7px">SETTINGS</div><div class="vt" id="zsViTest" style="left:358px;top:7px">TEST</div><div class="vt" id="zsViMute" style="left:394px;top:7px">MUTE</div>
+    <div class="seg" id="zsMain" style="left:18px;top:20px;font-size:28px;letter-spacing:3px"></div>
+    <div class="vt on" style="left:18px;top:58px">SUB</div><div class="vi" id="zsSub" style="left:42px;top:58px"></div>
+    <div class="vt on" style="left:90px;top:58px">CENTER</div><div class="vi" id="zsCen" style="left:128px;top:58px"></div>
+    <div class="vt on" style="left:176px;top:58px">SURROUND</div><div class="vi" id="zsSur" style="left:226px;top:58px"></div>
+    <div class="vt on" style="left:274px;top:58px">VOLUME</div><div class="vi" id="zsVol" style="left:314px;top:58px"></div>
+    <div class="vtx" id="zsNow" style="left:18px;top:72px;width:384px;height:14px"></div>
+  </div>
+  <div class="t c" style="left:731px;top:10px">INPUT</div>
+  <button class="btn" id="zsDirect" title="direct: analoger 6-Kanal-Eingang (z. B. vom Mac über das Dock)" style="left:650px;top:20px;width:56px;height:16px">DIRECT</button>
+  <button class="btn" id="zsOptical" title="optical: optischer Digitaleingang" style="left:712px;top:20px;width:56px;height:16px">OPTICAL</button>
+  <button class="btn" id="zsCoax" title="coax: koaxialer Digitaleingang" style="left:774px;top:20px;width:56px;height:16px">COAX</button>
+  <div class="t c" style="left:731px;top:44px">SOUND</div>
+  <button class="btn" id="zsEffect" title="effect: Klangeffekt weiterschalten" style="left:650px;top:54px;width:56px;height:16px">EFFECT</button>
+  <button class="btn" id="zsSettings" title="settings: Einstellungen der Surround-Effekte" style="left:712px;top:54px;width:56px;height:16px">SETTINGS</button>
+  <button class="btn" id="zsTest" title="test: Testton durch alle Lautsprecher (nur über die Fernbedienung)" style="left:774px;top:54px;width:56px;height:16px">TEST</button>
+  <button class="btn" id="zsMute" title="mute: stumm schalten / wieder ein" style="left:650px;top:84px;width:56px;height:16px">MUTE</button>
+  <div class="t c" style="left:921px;top:10px">LEVEL</div>
+  <div class="t c" style="left:861px;top:20px">+</div><div class="t c" style="left:861px;top:60px">−</div>
+  <div class="rocker" id="zsSubR" style="left:877px;top:24px"><button class="rk up" id="zsSubUp" title="sub +: Subwoofer lauter"></button><button class="rk dn" id="zsSubDn" title="sub −: Subwoofer leiser"></button></div>
+  <div class="rocker" id="zsCenR" style="left:911px;top:24px"><button class="rk up" id="zsCenUp" title="center +: Center lauter"></button><button class="rk dn" id="zsCenDn" title="center −: Center leiser"></button></div>
+  <div class="rocker" id="zsSurR" style="left:945px;top:24px"><button class="rk up" id="zsSurUp" title="surround +: Surround lauter"></button><button class="rk dn" id="zsSurDn" title="surround −: Surround leiser"></button></div>
+  <div class="t c" style="left:887px;top:74px">SUB</div><div class="t c" style="left:921px;top:84px">CENTER</div><div class="t c" style="left:955px;top:74px">SURR</div>
+  <div class="t gold" style="left:1026px;top:8px">VOLUME</div>
+  <div class="knob" id="zsVolK" title="volume: drehen (oder Mausrad, Pfeiltasten) = Lautstärke der Z-5500 in Schritten; endlos, ohne Anschlag" style="left:1022px;top:19px;width:62px;height:62px"><div class="cap"><i></i></div></div>
+  <button class="btn" id="zsVolDn" title="volume −" style="left:1010px;top:86px;width:40px;height:16px">−</button>
+  <button class="btn" id="zsVolUp" title="volume +" style="left:1056px;top:86px;width:40px;height:16px">+</button>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+
+<!-- ================= A-676 AMPLIFIER ================= -->
+<section class="unit" id="amp" style="height:404px" aria-label="Verstärker KAYATO A-676">
+  <div class="logo" style="left:46px;top:30px"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#e9e9e6" stroke-width="2"/><path d="M6 14.5V8.8a4 4 0 0 1 8 0v5.7M10 5v10" fill="none" stroke="#e9e9e6" stroke-width="1.8"/></svg>KAYATO</div>
+  <div class="t" style="left:168px;top:34px">STEREO AMPLIFIER</div><div class="model" style="left:262px;top:22px">A-676</div>
+  <div class="led" id="ampPowerLed" style="left:79px;top:130px"></div>
+  <div class="t c" style="left:82px;top:148px">POWER</div>
+  <button class="btn pw" id="ampPower" title="Netzschalter (Lautsprecher-Relais schaltet nach 3 s)" style="left:44px;top:160px;width:76px;height:44px"></button>
+  <div class="script" style="left:196px;top:128px;font-size:22px;letter-spacing:.01em">Reference Stereo Amplifier</div>
+  <div class="t c" style="left:308.5px;top:154.5px;font-size:4.65px;letter-spacing:.08em;padding-left:.08em">ULTIMATE FIDELITY STEREO COMPONENT</div><!-- as on the photo: centred under the script, about 2/3 of its width, just below its descenders; the padding balances the trailing letter-spacing -->
+
+  <div class="t c" style="left:584px;top:62px">REC SELECTOR</div>
+  <div class="knob" id="ampRec" title="Aufnahmewahlschalter" style="left:540px;top:110px;width:88px;height:88px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:770px;top:62px">INPUT SELECTOR</div>
+  <div class="knob" id="ampIn" title="Eingangswahlschalter (AUX: ein Eingang der Soundkarte, ⚙)" style="left:726px;top:110px;width:88px;height:88px"><div class="cap"><i></i></div></div>
+  <div class="t gold" style="left:1036px;top:33px">VOLUME CONTROL</div>
+  <div class="knob big" id="ampVol" title="Lautstärke" style="left:893px;top:52px;width:168px;height:168px"><div class="cap"><i></i></div></div>
+  <div class="t gold c" style="left:977px;top:226px;text-transform:none">-dB</div>
+  <div id="ampSub" style="left:4px;top:256px;width:1132px;height:144px;border-radius:2px;background:var(--brush),var(--subbg,linear-gradient(180deg,#232325,#18181a));box-shadow:inset 0 2px 0 rgba(0,0,0,.9),inset 0 3px 0 rgba(255,255,255,.07)"></div>
+  <div class="t c" style="left:82px;top:325px">PHONES</div>
+  <div class="jack" id="ampPhones" title="Kopfhörer einstecken" style="left:67px;top:339px"></div>
+  <div class="t c" style="left:205px;top:374px">SPEAKERS</div>
+  <div class="knob" id="ampSpk" title="Lautsprecher OFF/A/B/A+B" style="left:177px;top:312px;width:56px;height:56px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:323px;top:374px">BASS</div>
+  <div class="knob" id="ampBass" title="Bässe (Doppelklick = Mitte)" style="left:295px;top:312px;width:56px;height:56px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:440px;top:374px">TREBLE</div>
+  <div class="knob" id="ampTreble" title="Höhen (Doppelklick = Mitte)" style="left:412px;top:312px;width:56px;height:56px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:557px;top:374px">BALANCE</div>
+  <div class="knob" id="ampBal" title="Balance (Doppelklick = Mitte)" style="left:529px;top:312px;width:56px;height:56px"><div class="cap"><i></i></div></div>
+  <div class="t c" style="left:753px;top:292px">ON</div><div class="led" id="ampLoudLed" style="left:750px;top:302px"></div>
+  <button class="btn" id="ampLoud" title="Loudness" style="left:725px;top:318px;width:56px;height:24px"></button>
+  <div class="t c" style="left:753px;top:350px">LOUDNESS</div>
+  <div class="t c" style="left:820px;top:292px">ON</div><div class="led" id="ampAdptLed" style="left:817px;top:302px"></div>
+  <button class="btn" id="ampAdpt" title="Adapter/Tape 3 – schleift den Equalizer GR-777 ein" style="left:792px;top:318px;width:56px;height:24px"></button>
+  <div class="t c" style="left:820px;top:350px">ADPT/TAPE 3</div>
+  <div class="t c" style="left:915px;top:292px">ON</div><div class="led" id="ampDirectLed" style="left:912px;top:302px"></div>
+  <button class="btn" id="ampDirect" title="Direct: umgeht Klangregler, Loudness, Balance und den ADPT-Equalizer" style="left:887px;top:318px;width:56px;height:24px"></button>
+  <div class="t c" style="left:915px;top:350px">DIRECT</div>
+  <div class="t c" style="left:1040px;top:374px">PHONO SELECTOR</div>
+  <div class="knob" id="ampPhono" title="Phono: MC/MM, mit/ohne Subsonic-Filter" style="left:1012px;top:312px;width:56px;height:56px"><div class="cap"><i></i></div></div>
+  <!-- extra key (not on the original): the compact view, laid out for the mouse -->
+  <div class="t c" style="left:1106px;top:216px">COMPACT</div>
+  <button class="btn" id="ampView" title="Kompaktansicht: niedriger, mit Tasten und Schiebereglern für die Maus" style="left:1086px;top:228px;width:40px;height:16px"></button>
+  <!-- compact view: the same amplifier in one low row -->
+  <div id="ampC">
+    <div class="logo" style="left:30px;top:12px"></div>
+    <div class="model" style="left:150px;top:9px;font-size:17px">A-676</div>
+    <div class="led" id="ampCPowerLed" style="left:66px;top:38px"></div>
+    <button class="btn pw" id="ampCPower" title="Netzschalter" style="left:30px;top:48px;width:76px;height:42px"></button>
+    <div class="t c" style="left:68px;top:95px">POWER</div>
+    <div class="t" style="left:222px;top:14px">INPUT</div>
+    <div id="ampCIn" style="left:222px;top:25px;width:360px;height:28px"></div>
+    <div class="t" style="left:222px;top:61px">REC OUT</div>
+    <div id="ampCRec" style="left:222px;top:72px;width:360px;height:22px"></div>
+    <div class="t gold" style="left:606px;top:14px">VOLUME</div><div class="t gold" id="ampCDb" style="left:780px;top:12px;font-size:11px;width:80px;text-align:right"></div>
+    <input type="range" id="ampCVol" class="rng big" min="0" max="1" step="0.001" title="Lautstärke (Mausrad: fein)" style="left:604px;top:28px;width:258px">
+    <div id="ampCKeys" style="left:604px;top:62px;width:262px;height:40px"></div>
+    <div class="t" style="left:890px;top:17px">BASS</div><input type="range" id="ampCBass" class="rng" min="-1" max="1" step="0.05" title="Bässe (Doppelklick = Mitte)" style="left:944px;top:13px;width:100px"><div class="t" id="ampCBassV" style="left:1050px;top:17px"></div>
+    <div class="t" style="left:890px;top:45px">TREBLE</div><input type="range" id="ampCTreble" class="rng" min="-1" max="1" step="0.05" title="Höhen (Doppelklick = Mitte)" style="left:944px;top:41px;width:100px"><div class="t" id="ampCTrebleV" style="left:1050px;top:45px"></div>
+    <div class="t" style="left:890px;top:73px">BALANCE</div><input type="range" id="ampCBal" class="rng" min="-1" max="1" step="0.05" title="Balance (Doppelklick = Mitte)" style="left:944px;top:69px;width:100px"><div class="t" id="ampCBalV" style="left:1050px;top:73px"></div>
+    <div class="t c" style="left:1106px;top:30px">FULL</div>
+    <button class="btn" id="ampCView" title="Zurück zur vollen Ansicht des A-676" style="left:1086px;top:42px;width:40px;height:16px"></button>
+  </div>
+</section>
+<div class="feet"><i class="spike l"></i><i class="spike r"></i></div>
+<div class="shelf"></div>
+</div></div>
+
+</div>
+<aside class="notes" id="notes" hidden><button id="helpClose" class="close" aria-label="Anleitung schließen">×</button>
+  <p class="lead">Klick drückt eine Taste, Ziehen oder Mausrad dreht einen Regler. Tasten: + / − zoomen, 0 passt ein, ? öffnet diese Anleitung.</p>
+  <section><h2>A-676 Verstärker</h2><ul><li>Kompaktansicht: Die Taste COMPACT rechts unter dem Lautstärkeregler schaltet den A-676 auf eine flache Zeile um, FULL schaltet zurück. Dort gibt es INPUT und REC OUT als Tastenreihen, die Lautstärke als breiten Schieberegler mit dB-Anzeige (Mausrad: in Schritten, mit Shift fein), BASS, TREBLE und BALANCE als Schieber (Doppelklick oder in der Nähe der Mitte rastet auf Mitte ein), LOUDNESS, ADPT, DIRECT sowie SP A, SP B und A+B wie der SPEAKERS-Wahlschalter (die gewählte Taste noch einmal = OFF). Beide Ansichten zeigen immer dieselben Einstellungen. Die gewählte Ansicht wird mit den Profilen gespeichert.</li><li>POWER: das Lautsprecher-Relais klickt nach 3 s (LED blinkt solange).</li><li>INPUT SELECTOR wählt die Quelle, von links: DAT/TAPE 1, CD, PHONO, SPOTIFY, PRACTICE, TUNER (die Netzquellen und das Radio nebeneinander). TAPE 1 ist das Kassettendeck, PHONO der Plattenspieler, SPOTIFY der Netzwerk-Player N-737, PRACTICE der Loop-Player PDL-50.</li><li>REC SELECTOR legt fest, was das Deck aufnimmt: SOURCE = was gerade läuft, SPOTIFY = der N-737, PRACTICE = der PDL-50, CD und TUNER, unabhängig vom gewählten Eingang. Spotify lässt sich nur in der Mac-App mit Mac-Ton aufnehmen.</li><li>Pegelangleichung: Der Verstärker merkt sich, wie laut jede Quelle im Mittel ist, und gleicht sie auf einen gemeinsamen Wert an. Radio, CD, Kassette, Platte und PDL-50 klingen beim Umschalten etwa gleich laut. Der Wert passt sich über etwa 20 Sekunden an neue Musik an und bleibt nach einem Neustart erhalten. Leise Stellen werden nicht hochgezogen, Aufnahmen über REC SELECTOR bleiben unverändert.</li><li>ADPT/TAPE 3 schleift den Equalizer ein. Ein MM-Tonabnehmer klingt am MC-Eingang übersteuert.</li><li>LOUDNESS hebt Bässe (um 110 Hz, bis +16 dB) und Höhen (ab 8 kHz, bis +9 dB) an. Die Anhebung ist umso stärker, je leiser VOLUME steht. Auch bei voll aufgedrehtem VOLUME bleiben +6 dB Bass und +4 dB Höhen, denn die wirkliche Lautstärke regelt oft der Mac.</li><li>DIRECT führt das Signal vom Eingangswahlschalter direkt zur Lautstärke. Es umgeht BASS, TREBLE, LOUDNESS, BALANCE und mit ADPT auch den GR-777 samt dessen TAPE MONITOR. Hörbar ist das nur, wenn dort etwas verstellt ist. Bei neutraler Einstellung klingt es gleich.</li></ul></section>
+  <section><h2>GR-777 Equalizer</h2><ul><li>Wirkt nur bei eingeschaltetem ADPT/TAPE 3 am Verstärker.</li><li>2 × 10 Bänder je ±10 dB, eingestellt mit Wipptasten: oben + und unten −, je 1 dB pro Druck, gedrückt halten wiederholt. SET L&amp;R stellt beide Kanäle gemeinsam ein. Beim Einstellen zeigt das Display kurz die Kurve.</li><li>SPA zeigt den Spektrum-Analysator, EQ die eingestellte Kurve.</li><li>HEAVY, CLEAR, SOFT, VISUAL und VOCAL rufen die Werks-Presets auf. Mit dem runden Schalter PRESET/PROGRAM rufen sie stattdessen die eigenen Kurven A–E auf. Zum Speichern MEMORY drücken und innerhalb von 5 s eine dieser Tasten. FLAT setzt alles auf 0, REV kehrt die Kurve um.</li><li>Die runden Schalter: TAPE MONITOR hört das Kassettendeck hinter dem Equalizer ab, EQUALIZER schaltet ihn ein oder aus (Bypass).</li></ul></section>
+  <section><h2>F-550RDS Tuner</h2><ul><li>TUNING − / + antippen: 50-kHz-Schritte. Gedrückt halten: Suchlauf.</li><li>STATION CALL: 12 Stationstasten für 36 Sender. Nochmals dieselbe Taste drücken schaltet weiter, 1 → 13 → 25 (Gruppe A, B, C im Display). Speichern: MEMORY, dann eine Stationstaste.</li><li>STATION NAME: Namen für den gewählten Speicherplatz eingeben. Steht DISPLAY MODE auf PTY, sucht dieselbe Taste nach Programmtyp (PTY SEARCH): drücken, mit TUNING den Typ wählen, nochmals drücken.</li><li>IF BAND: NORMAL oder SUPER NARROW. Schmalbandig klingt der Sender etwas dumpfer, dafür stört kein Nachbarsender.</li><li>MONO schaltet die Stummschaltung ab, dann rauscht es zwischen den Sendern.</li></ul></section>
+  <section><h2>PD-7700 CD-Spieler</h2><ul><li>Vorhören mit PHONES: Ist unter ⚙ → „PHONES (PD-7700, CT-737) → Kopfhörer“ ein eigenes Ausgabegerät gewählt (z. B. AirPods), spielt ein Klick auf die PHONES-Buchse den Ton dieses Geräts dort, mit dem Regler PHONES LEVEL. Die Lautsprecher spielen weiter, was der A-676 gewählt hat. So lässt sich etwa eine CD-Stelle oder Kassettenposition suchen, während das Radio läuft. Ohne gewählte Ausgabe mischt PHONES den Ton in die normale Ausgabe. Spotify läuft nur einmal und geht direkt in den A-676: Spotify-CDs und -Kassetten sind im Kopfhörer nicht zu hören, eigene Dateien und Aufnahmen schon.</li><li>OPEN/CLOSE, dann auf die Lade klicken: eigene Audiodateien oder Spotify als CD einlegen.</li><li>TITLE LIST (kleine Taste unter der Lade) zeigt alle Titel der CD mit Länge, der laufende ist markiert. Ein Klick spielt den Titel.</li><li>RESERVE legt fest, was der Spieler beim Einschalten von selbst tut, etwa wenn eine Zeitschaltuhr die Anlage einschaltet. Jeder Druck wählt den nächsten Modus, das Display zeigt ihn: OFF (nichts), OPEN (Lade öffnet sich), ALL (spielt alle Titel), SINGLE (wiederholt einen Titel), RND (Zufallswiedergabe), SCAN (Hi-Lite Scan). Die Einstellung bleibt gespeichert.</li><li>Tasten 1–20 springen direkt zum Titel. Für Titel über 20: >20, dann Zehner- und Einerziffer (>20, 2, 3 = Titel 23; die 10 zählt als 0).</li><li>Programm: im Stopp PROGRAM, dann Titel wählen. CHECK zeigt das Programm, DELETE löscht den letzten Schritt, CLEAR das ganze Programm.</li><li>REPEAT: alle, ein Titel oder aus. TIME wechselt die Zeitanzeige, lang gedrückt dunkelt es das Display ab (DIMMER).</li><li>EDIT für Kassettenaufnahmen (im Stopp, Kassette im Deck): einmal drücken = COMPU, die Titel in CD-Reihenfolge auf Seite A und B verteilt, kein Titel wird am Seitenende abgeschnitten. Zweimal = AUTO, jede Seite wird so voll wie möglich. Dreimal = aus. Das Display zeigt die Spielzeit von Seite A. Ist Seite A durch, meldet es SIDE B und hält Seite B als Programm bereit. TIME FADE blendet weich aus und ein.</li><li>CD-DECK SYNCHRO: Steht das Kassettendeck in Aufnahmepause (REC) und nimmt der REC SELECTOR die CD auf (CD oder SOURCE bei Eingang CD), startet PLAY am CD-Spieler die Aufnahme mit. Am Ende der CD oder bei STOP stoppt auch das Deck. Mit EDIT nimmt es genau die Titel der Seite auf. MANUAL SEARCH spult im Titel, TRACK SEARCH springt zum vorigen oder nächsten Titel.</li></ul></section>
+  <section><h2>CT-737 MkII Kassettendeck</h2><ul><li>PHONES: Vorhören auf dem Kopfhörer wie beim PD-7700 (⚙ → „PHONES … → Kopfhörer“). Mit MONITOR SOURCE hört man beim Aufnehmen die Quelle, mit TAPE das Band.</li><li>Titelzeile: CD-Spieler, Kassettendeck und Tuner zeigen unten im Display „Titel – Interpret“. Längere Texte laufen langsam durch. Die CD zeigt im Stopp den Namen der CD. Das Deck merkt sich zu jeder Aufnahme, was gerade aufgenommen wurde. Der Tuner zeigt wie RDS-Radiotext den Titel, den der Sender gerade sendet, und sonst den Sendernamen. Eigene MP3-Dateien liefern Titel und Interpret aus ihren Tags, sonst aus dem Dateinamen „Interpret - Titel“.</li><li>PLAY startet die Wiedergabe. Ist die Klappe offen, schließt PLAY sie und spielt los, sobald sie zu ist.</li><li>REC, dann PLAY: Aufnahme vom REC SELECTOR. PAUSE wartet.</li><li>◀◀ und ▶▶ spulen. Ein Doppelklick startet die Music Search (MS): ▶▶ sucht den Anfang des nächsten Titels, ◀◀ den des vorigen. Das Deck spult in schneller Fahrt dorthin, höchstens 5 Sekunden, und spielt den Titel. Das geht aus der Wiedergabe und aus dem Stopp.</li><li>Tasten: COUNTER RESET setzt das Zählwerk auf 0000, MODE wechselt zwischen Zählwerk und Bandzeit, TAPE RETURN lässt das Rückspulen bei 0000 anhalten. DOLBY NR ON/OFF schaltet die Rauschunterdrückung, B/C wählt die Art. MPX FILTER ON/OFF für UKW-Aufnahmen.</li><li>Rechte Spalte: METER RANGE spreizt die Pegelanzeige um 0 dB (Anzeige FINE), zum genauen Einpegeln. MONITOR AUTO: an (TAPE) hört man bei der Aufnahme über den dritten Kopf das Band, aus (SOURCE) die Quelle. REC CALIBRATION BIAS stimmt die Vormagnetisierung auf das Band ab, LEVEL die Aufnahmeempfindlichkeit (±4 dB).</li><li>LIST zeigt die Titel auf der eingelegten Seite mit Bandstelle und Länge, der laufende ist markiert. Ein Klick spult in schneller Fahrt dorthin und spielt den Titel. Weite Strecken spult das Deck dabei schneller, damit es nie länger als 5 Sekunden dauert.</li><li>Beim Spulen hört man die Mechanik: das Band zischt über die Führungen, die Wickel surren, und der Ton steigt, je schneller sie sich drehen. Das Geräusch kommt aus dem Gerät selbst, nicht über den Verstärker. Jeder Wechsel der Laufwerksfunktion klackt wie bei einem Kassettendeck: Beim Start von PLAY senkt sich der Kopfträger und die Andruckrolle legt an, bei STOP heben sie sich wieder. Beim Spulen ziehen die Magnete an, beim Anhalten greifen die Bremsen. Läuft das Band beim Spulen ans Ende, schlägt es härter an.</li><li>Jede Aufnahme wird verlustfrei aufgenommen und automatisch als MP3 mit 320 kbit/s in „Musik/KAYATO Aufnahmen“ gespeichert. Der Dateiname enthält Kassette, Seite, Datum und Uhrzeit. Im Kassettenfach lädt „Gespeicherte Aufnahme einlegen…“ eine solche MP3 wieder auf eine Kassette.</li><li>Spotify aufnehmen (nur Mac-App mit „Mac-Ton über den Verstärker“): Spielt CD, Platte oder PDL-50 einen Spotify-Titel, läuft der Mac-Ton über dessen Eingang. Der Aufnahmewahlschalter am A-676 nimmt ihn dann wie jede andere Quelle auf. Das geht auch, wenn gerade ein anderer Eingang zu hören ist. Spotifys Nutzungsbedingungen untersagen das Mitschneiden. Die Verantwortung liegt bei dir.</li><li>Die Klappe öffnen, dann auf die Kassette klicken: Seite wenden, neue Kassette einlegen oder beschriften.</li><li>„Kassette beschriften…“ schreibt einen eigenen Titel auf das Etikett, er erscheint dort in Handschrift. Nimmst du auf eine beschriftete Kassette auf, heißt die MP3-Datei wie die Beschriftung, z. B. „Sommer 92 - Seite A.mp3“. Unbeschriftete Kassetten bekommen Kassette, Seite, Datum und Uhrzeit als Namen. Leerkassetten sind anfangs unbeschriftet.</li></ul></section>
+  <section><h2>PL-333 Plattenspieler</h2><ul><li>Haube anklicken zum Öffnen, auf die Platte klicken zum Wenden oder Wechseln.</li><li>PLAY/STOP (lange Taste rechts) startet und legt den Arm automatisch auf, ein zweiter Druck hebt ihn und führt ihn zurück.</li><li>SIZE: 30 setzt am Rand einer LP auf, 17 am Rand einer Single. Liegt eine LP auf und SIZE steht auf 17, landet der Arm mitten in der Platte.</li><li>SPEED schaltet zwischen 33 und 45 U/min.</li><li>Den Tonarm an jede Stelle ziehen und dort loslassen. Nahe am Anfang eines Titels (helle Rille) rastet er dort ein. Der schwarze Strich auf der weißen Front des Tonabnehmers zeigt, wo die Nadel sitzt; der Schatten und ein heller Bogen zeigen, wo sie landet. ARM-ELEVATION hebt ihn an (UP) oder senkt ihn ab (DOWN).</li><li>Ein Klick auf die Platte zeigt die Titel der oberen Seite. Der Titel unter der Nadel ist türkis markiert. Ein Klick auf einen Titel spielt ihn von Anfang an, auch während die Platte läuft.</li><li>TITLE (unter SIZE): rote LED an = Interpret und Titel stehen auf Hülle und Etikett, aus = ohne Schrift. Jede Platte bekommt beim Auflegen zufällig eine von fünf abgenutzten Hüllen.</li><li>„Spotify-Song als Single…“ legt einen einzelnen Song als Single auf, mit dem Cover der Single (sonst dem des Albums). Spotify-Alben mit bis zu zwei Titeln werden zur Single mit A- und B-Seite.</li><li>Eigene MP3-Dateien zeigen das Cover aus ihren Tags auf Etikett und Hülle. Ohne Cover bleibt es beim farbigen Etikett mit Titel.</li><li>Einen Netzschalter hat der PL-333 nicht, er läuft mit der Anlage.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>Ansicht und Mac-App</h2><ul><li>Gerätelogo: Unter ⚙ Einstellungen → Gerätelogo wählt „Eigenes Logo wählen…“ ein Bild für alle Fronten, die Haube des PL-333 und die große Ansicht des N-737. Am besten PNG oder WebP mit durchsichtigem Hintergrund, 1040 × 160 Pixel (Seitenverhältnis 6,5 : 1), helle Schrift; größere Bilder verkleinert die App. „Standardlogo (KAYATO)“ stellt das mitgelieferte Logo wieder her.</li><li>YT SEARCH: Am PL-333 (neben TITLE), PD-7700 (neben TITLE LIST), F-550RDS (über MPX MODE), CT-737 (YOUTUBE SEARCH neben LIST), PDL-50 und N-737 (unter LIST) öffnet die Taste im Browser eine YouTube-Suche nach Interpret und dem Titel, der gerade läuft. Beim Plattenspieler ist das der Titel unter der Nadel (Arm oben: das Album), beim Radio der Titel aus dem Sender-Stream. Läuft nichts, kommt ein kurzer Hinweis.</li><li>Alle Einstellungen speichert die App sofort beim Ändern, sie sind nach einem Neustart wieder da (auch das Programm des PD-7700 und die Haube des PL-333).</li><li>Beim Start sind alle Geräte eingeschaltet, wie an einer gemeinsamen Steckdosenleiste. Der A-676 schaltet nach 3 s seine Lautsprecher zu. Der Ton läuft sofort. Mit POWER lässt sich jedes Gerät einzeln ausschalten.</li><li>Die Stationstasten des Tuners tragen den gespeicherten Sendernamen (eigener Name über NAME, sonst RDS-Name, sonst Frequenz). „Geräte ▾“ oben blendet einzelne Komponenten ein und aus und ordnet sie mit ▲ ▼ beliebig übereinander an. Auswahl und Reihenfolge bleiben nach dem Beenden erhalten. Ausgeblendete Geräte laufen weiter, die Anlage wird neu eingepasst.</li><li>Profile: Unten im Menü „Geräte ▾“ speichert „Aktuelle Anordnung als Profil speichern…“ die angezeigten Geräte und ihre Reihenfolge unter einem Namen. Dazu kommen die Einstellungen aller Geräte. Beim A-676 sind das Lautstärke, BASS, TREBLE, BALANCE, INPUT, REC SELECTOR, SPEAKERS, PHONO, LOUDNESS, ADPT, DIRECT und der Kopfhörer. Beim GR-777 die EQ-Kurve und die Anzeige, beim F-550RDS Sender und Empfang, beim PD-7700 und CT-737 Pegel, Dolby, Zähler und Timer. Beim PL-333 Drehzahl, Plattengröße und TITLE, beim N-737 Shuffle, Repeat, Zeitanzeige und Dimmer, beim PDL-50 das Tempo. Außerdem Mac-Ton, die SPEAKERS-Ausgaben und die Oberfläche. Netzschalter, eingelegte Medien (CD, Kassette, Platte, Listen) und die Speichertasten von GR-777 und F-550RDS bleiben, wie sie sind. Auch die IR-Tasten von PD-7700 und GR-777 gehören zum Profil: Ruft man es auf, schaltet IR so wie beim Speichern; bei eingeschaltetem IR geht die EQ-Kurve des Profils an den GR-777. Dazu kommen Fenstergröße und Position auf dem Bildschirm. Jedes Profil erscheint als Knopf in der Leiste oben und ruft alles mit einem Klick wieder auf. Die Tasten 1–9 wählen die ersten neun Profile. Im Menü überschreibt ⤓ ein Profil mit dem aktuellen Stand, ✕ löscht es.</li><li>Einstellungen (⚙ oben): HELLIGKEIT hellt die schwarzen Fronten aller Geräte auf oder dunkelt sie ab (0–300 %; bei 0 % ist die Front ganz schwarz, ohne Schliff und Glanz). KONTRAST bestimmt, wie deutlich der gebürstete Schliff zu sehen ist (0 % = glatt, bis 300 %). FARBE wählt die Oberfläche: Schwarz, Silber oder Champagner-Gold wie bei Hi-Fi-Geräten der späten 80er und 90er – dann sind Tasten und Knöpfe im selben Metall, die Schrift schwarz, die Displays bleiben türkis. „Zurücksetzen“ stellt Helligkeit und Kontrast auf 100 %. Die Werte bleiben nach dem Beenden erhalten.</li><li>SPEAKERS wählt, wo die Anlage spielt (nur in der Mac-App): Unter ⚙ → „A-676 SPEAKERS → Ausgabe“ lässt sich für A, B und A+B je ein Ausgabegerät des Macs vorwählen (z. B. A = externe Lautsprecher, B = MacBook-Lautsprecher). Für A+B gibt es zusätzlich „A + B gleichzeitig“: Der Mac schaltet auf die Ausgabe von A, und die Anlage spielt zusätzlich auf der Ausgabe von B. Andere Mac-Apps hört man dabei nur auf A, außer mit „Mac-Ton über den Verstärker“. Zwischen zwei Geräten kann der Ton um wenige Millisekunden versetzt sein. Sobald der eingeschaltete A-676 seine Lautsprecher zuschaltet und bei jedem Drehen des Wahlschalters schaltet die Anlage dorthin, auch für Profile. OFF beendet die zweite Ausgabe, Stellungen ohne Wahl („Nicht umschalten“) lassen die Mac-Ausgabe, wie sie ist.</li><li>Die Mac-App mit transparentem Fenster startet als „KAYATO Stereo System“ aus „Apps“, dem Dock, Spotlight oder dem Programme-Ordner. Ein zweiter Start holt das offene Fenster nach vorn. Verschieben: an der Leiste oben oder an jeder freien Stelle der Anlage greifen, die kein Bedienelement ist.</li><li>Mac-Ton über den Verstärker (nur Mac-App, ⚙ Einstellungen → „Mac-Ton über den Verstärker“): Solange der A-676 eingeschaltet ist, läuft der Ton aller Mac-Apps, Spotify eingeschlossen, durch Lautstärke, BASS, TREBLE, LOUDNESS, BALANCE und mit ADPT durch den GR-777. Der Analyzer zeigt ihn dann an. Die Apps selbst sind währenddessen stumm. Verstärker aus oder App beendet: Der Mac spielt sofort wieder wie gewohnt. Einmalig fragt macOS nach „Systemaudioaufnahme“ für „KAYATO Stereo System“.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>Hi-Fi-Anlage anbinden (Home Assistant, Infrarot, AUX)</h2><ul><li>Mit der IR-Steuerung lassen sich Pioneer-Geräte (CD-Spieler PD-7700, Equalizer GR-777) und Logitech-Lautsprecher Z-5500 aus der App per Infrarot steuern: über Home Assistant und einen Broadlink-IR-Sender, der die Codes der Fernbedienungen gelernt hat. Ohne diese Geräte bleibt die Taste IR einfach aus; alles andere funktioniert ohne sie.</li><li>Den Ton einer Hi-Fi-Anlage hören: Ein Ausgang der Anlage (z. B. ein freier REC/TAPE OUT des A-676) hängt an einem Eingang der Soundkarte (z. B. Eingänge 3/4). Unter ⚙ → „A-676 AUX ← Soundkarten-Eingang“ Gerät und Kanäle wählen (ein Paar oder ein Kanal mono), dann am INPUT SELECTOR des A-676 AUX wählen. macOS fragt beim ersten Mal nach dem Mikrofon. Der Eingang ist nur offen, solange der A-676 an ist und AUX gewählt ist. Nicht den Ausgang der App wieder in denselben Eingang führen (Rückkopplung).</li><li>Nur für die Anzeige: Unter ⚙ → „A-676 AUX“ → „Verwendung“ „Nur Anzeige (GR-777)“ wählen. Dann zeigt der GR-777 das Spektrum des Eingangs, es kommt aber kein Ton aus den Lautsprechern. So geht auch das Mikrofon des MacBooks, ohne dass es sich selbst hört und pfeift (Rückkopplung über den Raum). Der GR-777 muss an sein; leise Eingänge holt eine langsame Pegelautomatik hoch.</li><li>Einrichten unter ⚙ → „IR-Steuerung (Home Assistant)“: Adresse (z. B. http://homeassistant.local:8123) und ein langlebiges Zugangstoken (in Home Assistant: Profil → Sicherheit) eintragen, „Speichern“, dann „Verbindung prüfen“. Der Schlüssel wird verschlüsselt im macOS-Schlüsselbund abgelegt und nie wieder angezeigt.</li><li>ANLAGE (oben in der Leiste) schaltet die Steckdose der Hi-Fi-Anlage; die Lampe zeigt, ob sie an ist. Ausschalten fragt vorher nach.</li><li>PD-7700, Taste IR (links über STANDBY): Jetzt steuern PLAY, PAUSE, STOP, |◀◀ ▶▶|, die Zifferntasten, RANDOM PLAY, PROGRAM, CHECK und CLEAR einen Pioneer PD-7700 per Infrarot. Die App spielt am PD-7700 dann nichts; die Anzeige zeigt, was gesendet wurde. Tasten, die die Fernbedienung nicht hat, zeigen „NUR AM GERÄT“.</li><li>MONITOR (oben neben ANLAGE) schaltet die Monitorboxen ein und aus, über Home Assistant wie ANLAGE, aber unabhängig davon. Die Lampe zeigt den Zustand. Welche Schalter die beiden Tasten schalten, steht unter ⚙ → „IR-Steuerung“ → Schaltausgang 1 (ANLAGE) und Schaltausgang 2 (MONITOR). Dort lassen sich auch die Namen beider Tasten ändern (leer = ANLAGE bzw. MONITOR) und jede Taste einzeln ein- oder ausblenden.</li><li>GR-777, Taste IR (an der Stelle des Sensorfensters): Ein Pioneer GR-777 folgt der Kurve der App, beide Kanäle gleich, jede Änderung als dB-Schritte. Weil Infrarot keine Rückmeldung kennt, stellt ein ABGLEICH den GR-777 erst auf einen bekannten Stand: IR lange drücken → „ABGLEICH jetzt“. Grundlage ist Speicher E (am Gerät einmal flach im PROGRAM-Betrieb ablegen) oder, langsamer, alle Bänder ganz nach unten.</li><li>Mit IR schaltet PRESET/PROGRAM auch den GR-777 um, A bis E rufen dessen Speicher A–E auf, EQUALIZER schaltet ihn ein und aus. Nach A–E spielt der GR-777 seine eigene Kurve (Anzeige z. B. „IR: PRESET B“); erst wenn die Kurve in der App von Hand geändert wird, gleicht die App wieder ab und stellt das Gerät dafür auf PROGRAM. Zeigt der GR-777 den anderen Betrieb als die App: IR lange drücken → „Gerät steht auf …“ stellt nur die App um; ebenso „Gerät: EQUALIZER steht …“, wenn die EQUALIZER-Anzeige am GR-777 anders steht als in der App. Speichern mit MEMORY bleibt in der App. Beim Ausschalten von IR merkt sich die App den Stand des GR-777 (EQUALIZER, PRESET/PROGRAM, Speicher, Kurve) und stellt ihn beim Einschalten wieder her, ohne zu senden; was dazwischen in der App verstellt wurde, fällt weg.</li><li>Verschluckt der GR-777 Schritte, unter ⚙ die Pause „IR-Schritt“ verlängern und neu abgleichen.</li><li>Der Verstärker A-676 hat keine Fernbedienung und bleibt außen vor.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>Z-5500 (Zusatzgerät, über „Geräte ▾“ einblenden)</h2><ul><li>Steuert Logitech-Lautsprecher Z-5500 per Infrarot über Home Assistant (einrichten unter ⚙ → „IR-Steuerung“). Jede Taste entspricht der gleichnamigen Taste der Z-5500-Fernbedienung: POWER, Eingänge DIRECT/OPTICAL/COAX, EFFECT, SETTINGS, TEST, MUTE, die Wipptasten für SUB, CENTER und SURROUND und der VOLUME-Knopf (endlos: drehen, Mausrad oder − / +).</li><li>Die Z-5500 meldet nichts zurück: Die Anzeige zeigt, was gesendet wurde, die Zahlen zählen gesendete Schritte. Ein Klick auf die Anzeige setzt sie auf 0.</li><li>Das Steuerpult zeigt beim ersten Druck auf Lautstärke oder einen Pegel nur den Wert; die App sendet dann von selbst einen Druck mehr. Wie lange das Steuerpult einen Wert zeigt, steht unter ⚙ → „Z-5500 Anzeige“ (Vorgabe 4 s).</li><li>Die Lautstärke der Z-5500 regelt nur dieses Gerät; der A-676 regelt die Lautstärke des Macs.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>macOS-App und Berechtigungen</h2><ul><li>Die Anlage ist eine eigenständige Mac-App: „KAYATO Stereo System“ im Programme-Ordner. Sie bringt alles mit, was sie braucht (eigener Dienst für Radio, Spotify und Aufnahmen, MP3-Kodierung, Hilfsprogramme für Mac-Ton und SPEAKERS, Schriften). Python, Node, Homebrew, ffmpeg oder Xcode sind nicht nötig. Einstellungen und Listen liegen in „~/Library/Application Support/KAYATO Stereo System“, Aufnahmen in „Musik/KAYATO Aufnahmen“, die Spotify-Anmeldung in „~/.kayato-stereo-system“.</li><li>Ohne besondere Freigaben laufen Radio, CD, Kassette, Plattenspieler, PDL-50, Spotify-Steuerung und YouTube. Zwei Zusatzfunktionen brauchen eine Freigabe, macOS fragt beim ersten Gebrauch:</li><li><b>Mac-Ton über den Verstärker</b> (ab macOS 14.4) braucht „Nur Systemaudioaufnahme“: Systemeinstellungen → Datenschutz &amp; Sicherheit → Bildschirm- &amp; Systemaudioaufnahme, unten bei „Nur Systemaudioaufnahme“ „KAYATO Stereo System“ einschalten (fehlt der Eintrag: mit + aus dem Programme-Ordner hinzufügen). Danach Mac-Ton unter ⚙ aus- und wieder einschalten.</li><li><b>Spektrum-Anzeige bei Spotify ohne Mac-Ton</b> (optional) braucht „Bildschirm- &amp; Systemaudioaufnahme“: in denselben Einstellungen oben „KAYATO Stereo System“ einschalten, dann die App beenden und neu starten. Das Bild wird sofort verworfen, nichts wird gespeichert. macOS 15 fragt in Abständen erneut nach; mit Mac-Ton braucht die Anzeige diese Freigabe nicht.</li><li>Das Mikrofon braucht nur AUX (Soundkarten-Eingang), „Lokales Netzwerk“ nur die IR-Steuerung über Home Assistant. Nicht nötig sind Bedienungshilfen und Automation. Aufnahmen in den Musik-Ordner und eigene Dateien über das Öffnen-Fenster brauchen keine Freigabe.</li><li>Das Menü Hilfe → „Berechtigungen in den Systemeinstellungen …“ öffnet die richtige Seite. Zurücknehmen geht dort mit dem Schalter oder im Terminal mit <code>tccutil reset ScreenCapture local.kayato.stereo</code> bzw. <code>tccutil reset AudioCapture local.kayato.stereo</code>.</li><li>Auf einem anderen Mac (kopiert, nicht dort gebaut) blockiert Gatekeeper den ersten Start, weil die App nicht notarisiert ist: einmal Systemeinstellungen → Datenschutz &amp; Sicherheit → „Dennoch öffnen“.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>TuneIn und Spotify</h2><ul><li>Tuner: die Stationstasten spielen Radiosender über TuneIn. TUNE IN SEARCH (oder ein Klick auf die Anzeige) öffnet die Suche: Land und Genre wählen (beides optional), einen Sendernamen eingeben, Suchen. Ein Sender aus der Liste kommt auf die aktuelle Frequenz (ist dort schon ein gespeicherter Sender, auf die nächste freie), MEMORY ist dann schon gedrückt: eine Stationstaste speichert ihn. Die Auswahl von Land und Genre bleibt für die nächste Suche.</li><li>STATION CALL: dieselbe Stationstaste noch einmal drücken wechselt die Speicherbank A → B → C → A (1 → 13 → 25), auch in leere Bänke. Eine leere zeigt „B1 ---“; MEMORY und die Taste speichern dort.</li><li>Spotify (Premium nötig): auf developer.spotify.com eine App anlegen, als Redirect-URI <code>http://127.0.0.1:8765/</code> eintragen. Beim ersten Spotify-Menüpunkt fragt die App nach der Client-ID.</li><li>Plattenteller bietet „Spotify-Album“. CD-Lade („Spotify als CD“) und Kassettenfach („Spotify als Kassette“) laden ein Album, eine Playlist oder einen einzelnen Titel, jeweils aus der eigenen Bibliothek oder über die Suche. Auf der Spotify-Kassette liegen alle Titel auf Seite A, das Band ist so lang wie die Playlist (auch Hunderte Titel). LIST am Deck, TITLE LIST am CD-Player und LIST am PDL-50 zeigen alle Titel mit Suchfeld: ein Teil von Titel oder Interpret findet den Titel, ein Klick springt hin und spielt ihn. Am CD-Player wählt >20 bei mehr als 99 Titeln mit drei Ziffern (>20, 6, 1, 2 = Titel 612). Alle Tasten steuern die Wiedergabe wie bei einer CD, Platte oder Kassette.</li><li>Die Auswahl hat oben ein Suchfeld. Beim Tippen filtert es sofort die eigenen Playlists, Alben oder Lieblingssongs. Ab zwei Buchstaben erscheinen darunter auch Treffer aus dem ganzen Spotify-Katalog. Enter sucht sofort.</li><li>Ohne „Mac-Ton über den Verstärker“ läuft Spotify-Ton am Verstärker vorbei: Lautstärke, Eingangswahl und POWER wirken, Equalizer und Klangregler nicht. Mit Mac-Ton wirken auch sie. Eine Spotify-Playlist als Kassette steuert Spotify beim Abspielen. Aufnehmen lässt sich Spotify nur in der Mac-App mit Mac-Ton (siehe Kassettendeck).</li><li>Spektrum-Analyzer bei Spotify: nur im Mac-App und wie sonst auch nur mit ADPT/TAPE 3 am Verstärker. Die App hört den Systemton des Macs mit und zeigt ihn an, die EQ-Regler verändern dabei nur die Anzeige. Einmalig unter Systemeinstellungen → Datenschutz &amp; Sicherheit → „Bildschirm- &amp; Systemaudioaufnahme“ „KAYATO Stereo System“ erlauben, dann die App neu starten.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>N-737 Netzwerk-Player (Zusatzgerät, über „Geräte ▾“ einblenden; nur lokal mit Spotify Premium)</h2><ul><li>Spielt Spotify am Eingang SPOTIFY des A-676: dort SPOTIFY wählen. Das Farbdisplay links zeigt das Cover, das Display Titel, Künstler, Album und Jahr, die Liste, Titelnummer und Zeit. Ein Klick auf den Balken springt an die Stelle.</li><li>Ein Klick auf das Farbdisplay zeigt das Cover in voller Auflösung groß über dem ganzen Fenster, wie die Wiedergabeansicht von Spotify: Titel, Künstler, Album mit Erscheinungsdatum und Titelnummer, Herkunft (Playlist und Platz in der Liste), Fortschritt mit gespielter und Restzeit (Klick springt), ♥, Zufall, Zurück, Wiedergabe/Pause, Weiter, Wiederholen und der nächste Titel. Der Hintergrund nimmt die Farbe des Covers an. Schließen mit ✕, Esc oder Klick neben den Inhalt.</li><li>Die Taste der Quelle, aus der die laufende Liste stammt, leuchtet mit einer roten LED in der Mitte. Quellen: PLAYLIST, ALBUM und TRACK (ein Titel oder alle Lieblingssongs) mit eigener Bibliothek und Suche. ARTIST spielt die Top-Titel des Künstlers oder das ganze Album des laufenden Songs, oder sucht einen anderen Künstler. RECENT spielt die zuletzt gehörten Titel.</li><li>Wiedergabe: |◀◀ springt an den Titelanfang, ein zweites Mal zum vorigen Titel, ▶▶| zum nächsten. STOP hält an und geht an den Titelanfang. LIST zeigt alle Titel mit Suchfeld.</li><li>SHUFFLE spielt in zufälliger Reihenfolge, jeden Titel einmal. REPEAT schaltet durch: aus, alle (die Liste von vorn), 1 (der Titel immer wieder). ♥ LIKE speichert den Song in deinen Lieblingssongs oder nimmt ihn heraus, die LED und „♥ LIKED“ zeigen es. QUEUE: Titel suchen, die nach dem laufenden Song kommen, danach geht die Liste weiter. TIME wechselt zwischen gespielter Zeit und Restzeit, DIMMER dunkelt die Anzeigen ab.</li><li>FAVORITE 1–6: lang drücken (0,8 s) speichert die laufende Liste (Playlist, Album, Künstler, Lieblingssongs, Zuletzt gehört), kurz drücken lädt sie frisch von Spotify, also mit dem aktuellen Stand der Playlist.</li><li>♥ LIKE und RECENT brauchen eine erweiterte Spotify-Freigabe. Fehlt sie, bittet die App beim ersten Druck auf eine dieser Tasten, sich neu anzumelden.</li></ul></section>
+  <section style="grid-column:1/-1"><h2>PDL-50 Loop-Player (Zusatzgerät, über „Geräte ▾“ einblenden)</h2><ul><li>Spielt Spotify-Playlists (PLAYLIST), Alben (ALBUM), einzelne Songs aus Lieblingssongs oder Suche (SONG), eigene Audiodateien (FILE) und YouTube-Videos (YOUTUBE). LIST zeigt die Titelliste mit Suchfeld, ein Klick spielt den Titel. LIST lang drücken (oder „Liste im eigenen Fenster ⧉“ unten in der Liste) öffnet die Liste in einem eigenen Fenster neben der Anlage. Größe und Lage sind frei und bleiben erhalten. Der laufende Titel ist türkis markiert und bleibt im Blick, ein Klick spielt einen anderen Titel. Lange Listen scrollen. Der Player bleibt dabei bedienbar. Am A-676 den Eingang PRACTICE wählen.</li><li>Zuletzt gewählt: Jede Quellentaste zeigt oben in ihrer Auswahl die letzten 10 Playlists, Alben, Songs, Dateiauswahlen oder Videos dieser Quelle, das Neueste zuerst. Die Liste bleibt auch nach einem Neustart erhalten. Bei FILE erscheint die Auswahl, sobald einmal Dateien gewählt wurden; „Dateien wählen …“ öffnet dort den Dateidialog. Die Dateien bleiben dafür in der App gespeichert.</li><li>Dasselbe gibt es an den anderen Playern: Die CD-Lade des PD-7700, das Kassettenfach des CT-737 und der Plattenteller des PL-333 zeigen oben die letzten 10 eingelegten CDs, Kassetten und Platten. Das sind eigene Dateien, Spotify-Quellen und gespeicherte Aufnahmen, keine Leerkassetten. Beim N-737 zeigen PLAYLIST, ALBUM, SONG und ARTIST jeweils die letzten 10 ihrer Art. Spotify-Einträge werden beim Anklicken neu geladen.</li><li>Üben mit Loop: Während der Song läuft, CUE IN am Anfang der Stelle drücken, CUE OUT am Ende. Die Stelle wiederholt sich, bis LOOP ausgeschaltet wird, dann spielt der Song weiter. LOOP wieder an springt zurück an den Anfang. IN TRIM und OUT TRIM verschieben die Punkte um 0,05 s, CLEAR löscht sie, ein Klick auf den Balken in der Anzeige springt an die Stelle.</li><li>KEY verschiebt die Tonhöhe in Halbtönen (±6), FINE stimmt in Cent fein nach (±50), das Tempo bleibt. Bei Spotify wirkt die Tonhöhe nur in der Mac-App mit „Mac-Ton über den Verstärker“.</li><li>Langsamer üben: SLOW schaltet die Verlangsamung ein und aus, der TEMPO-Regler daneben stellt die Geschwindigkeit ein (50–100 % in 5-%-Schritten, Doppelklick = 75 %). Die Tonhöhe bleibt dabei gleich, KEY und FINE wirken zusätzlich. Der Tonhöhenausgleich sucht an jeder Nahtstelle die passende Stelle in der Wellenform und blendet dort über, deshalb klingt es ohne Flattern und Phasing. Die Wiedergabe kommt dabei etwa 60 ms später. Dateien laufen langsamer, mit und ohne Loop. Spotify selbst kann nicht langsamer spielen: Hier wirkt SLOW in einem A-B-Loop und nur mit „Mac-Ton über den Verstärker“. Der PDL-50 hört die Stelle einmal in normalem Tempo (Anzeige „LOOP WIRD GELERNT“), behält sie, hält Spotify an und spielt den Loop selbst verlangsamt weiter. Wenn LOOP oder SLOW ausgeschaltet wird, spielt Spotify an der Stelle normal weiter. Werden die Loop-Punkte geändert, lernt der PDL-50 die Stelle neu.</li><li>Der PDL-50 merkt sich für jeden Song einzeln CUE IN und CUE OUT, ob der Loop an ist, SLOW mit TEMPO sowie KEY und FINE. Kommt der Song wieder dran, ist alles wieder eingestellt, auch nach einem Neustart und egal, aus welcher Playlist, welchem Album oder über welche Suche er kommt. Zusätzlich gibt es pro Song vier Speicherplätze: MEMORY 1–4 unter LOOP und CLEAR. Lang drücken (0,8 s) speichert Loop-Punkte, Loop, SLOW/TEMPO, KEY und FINE auf diesem Platz, kurz drücken ruft sie wieder ab. Läuft ein Loop, springt die Wiedergabe dabei an dessen Anfang. Im Display zeigt MEM 1–4, welche Plätze für den Song belegt sind. Ein leerer Platz meldet „MEM 2 LEER“. LIST zeigt die gemerkten Einstellungen und belegten Speicherplätze neben jedem Titel. CLEAR löscht nur die Loop-Punkte. Ein Song ohne gemerkte Einstellungen startet neutral.</li><li>YOUTUBE: öffnet die Video-Auswahl. Einen YouTube-Link einfügen (watch, youtu.be, shorts), der Titel erscheint darunter, ein Klick spielt das Video. Der Stern ☆ an jeder Zeile legt das Video als Favorit an, ★ nimmt es wieder heraus; das Menü bleibt dabei offen. Favoriten stehen oben in der Auswahl und spielen nacheinander (◀◀ und ▶▶ blättern). Eine Suche nach Stichworten braucht einen eigenen Schlüssel für die YouTube Data API v3 (Google Cloud, kostenlos), unten in der Auswahl unter „YouTube-Suche einrichten“.</li><li>Das Video läuft in einem eigenen Fenster außerhalb der Anlage. Größe und Platz sind frei wählbar und bleiben für das nächste Mal. Qualität, Untertitel und Vollbild stellst du im YouTube-Player selbst ein (Zahnrad). PLAY/PAUSE, CUE IN/OUT, der A-B-Loop, IN/OUT TRIM, MEMORY und LIST arbeiten wie bei Spotify; Pause und Wiedergabe im Videofenster selbst übernimmt der PDL-50. SLOW mit TEMPO nutzt YouTubes eigene Geschwindigkeit, die Tonhöhe bleibt dabei gleich. KEY und FINE gibt es bei YouTube nicht: Der Ton bleibt YouTubes eigener und läuft nicht über Verstärker, Equalizer oder Tonhöhenverschiebung, so verlangen es die YouTube-Nutzungsbedingungen. Die Lautstärke des Videos folgt aber dem Lautstärkeregler des A-676, POWER, SPEAKERS und dem Eingang PRACTICE. Der Loop springt kurz vor OUT zurück, je nach Netz mit einer kleinen Pause beim Nachladen.</li><li>Dateien loopen sampelgenau. Spotify springt per Fernsteuerung zurück: Der PDL-50 lernt die Verzögerung und blendet mit Mac-Ton weich über, kleine Lücken an der Nahtstelle bleiben möglich.</li></ul></section>
+  <p style="grid-column:1/-1;color:#8d8b86;font-size:13px">Was zuletzt eingelegt war (CD, Platte samt Seite, Kassette samt Seite und Bandstelle, Liste im PDL-50, auch eigene Dateien) ist nach einem Neustart wieder da. Eigene Aufnahmen bleiben auf ihrer Kassette, denn sie liegen als MP3 auf dem Mac.</p>
+</aside>
+
+<script src="js/core.js"></script>
+<script src="js/ha.js"></script>
+<script src="js/amp.js"></script>
+<script src="js/eq.js"></script>
+<script src="js/tuner.js"></script>
+<script src="js/cd.js"></script>
+<script src="js/cassette.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/tt.js"></script>
+<script src="js/spotify.js"></script>
+<script src="js/mac.js"></script>
+<script src="js/aux.js"></script>
+<script src="js/z5500.js"></script>
+<script src="js/yt.js"></script>
+<script src="js/lt.js"></script>
+<script src="js/np.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

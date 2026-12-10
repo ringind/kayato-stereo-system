@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>PDL-50 · Titelliste</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* the PDL-50's list in a window of its own (FR-18); colours and type as in docs/design-system.md */
+  :root { color-scheme: dark; --gold: #f0c46a; --vfd: #52f0d4; --vfdg: rgba(40, 230, 200, .7); }
+  html, body { margin: 0; height: 100%; background: #161618; color: #e6e4df; font: 15px/1.35 'Archivo Narrow', 'Arial Narrow', sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { flex: none; padding: 10px 14px 8px; border-bottom: 1px solid rgba(255,255,255,.07); background: linear-gradient(#222225, #18181a); }
+  h1 { margin: 0; font: 700 16px/1.2 'Archivo Narrow', sans-serif; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info { color: #8d8b86; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+  #list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; }
+  #list button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 3.2em 1fr auto; gap: 0 10px; width: 100%; padding: 7px 14px; cursor: pointer; }
+  #list button:hover { background: rgba(255,255,255,.05); }
+  #list button:focus-visible { outline: 2px solid #f6c76b; outline-offset: -2px; }
+  #list .n { color: #77756f; text-align: right; font-family: 'Share Tech Mono', monospace; }
+  #list .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list .d { color: #8d8b86; font-family: 'Share Tech Mono', monospace; }
+  #list small { grid-column: 2 / 4; color: #8d8b86; font-size: 12px; }
+  #list li.cur button { background: rgba(82, 240, 212, .09); box-shadow: inset 3px 0 0 var(--vfd); }
+  #list li.cur .n, #list li.cur .t, #list li.cur .d { color: var(--vfd); text-shadow: 0 0 5px var(--vfdg); }
+  #empty { padding: 24px 14px; color: #8d8b86; }
+</style>
+</head>
+<body>
+<header><h1 id="name">PDL-50</h1><div id="info"></div></header>
+<ul id="list" aria-label="Titelliste"></ul>
+<div id="empty" hidden></div>
+<script src="js/list-win.js"></script>
+</body>
+</html>

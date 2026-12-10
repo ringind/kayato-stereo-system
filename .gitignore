@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Electron: installed by npm, built by desktop/build.mjs
+desktop/node_modules/
+desktop/bin/
+desktop/dist/
+
+# recordings and local leftovers
+*.mp3
+*.log
+*.textClipping
+LP-overlay*.png
+Single-overlay*.png

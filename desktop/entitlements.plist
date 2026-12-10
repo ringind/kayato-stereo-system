@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Entitlements for the Hardened Runtime (docs/adr/0004): V8 needs JIT; audio-input lets the Core Audio tap
+     (kayato-tap, "Mac-Ton über den Verstärker") read the system sound once macOS has allowed it. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+  <key>com.apple.security.device.audio-input</key><true/>
+</dict>
+</plist>

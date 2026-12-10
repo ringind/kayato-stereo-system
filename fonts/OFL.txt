@@ -1,0 +1,13 @@
+Die Schriften in diesem Ordner stehen unter der SIL Open Font License, Version 1.1
+(Volltext: https://openfontlicense.org/open-font-license-official-text/).
+Sie stammen aus Google Fonts und werden lokal ausgeliefert, damit die App ohne Netz startet
+und beim Start keine Anfragen an Google sendet.
+
+Archivo Black, Archivo Narrow   © The Archivo Project Authors (Omnibus-Type)
+Caveat                          © The Caveat Project Authors (Impallari Type)
+Cormorant Garamond              © The Cormorant Project Authors (Christian Thalmann)
+Marcellus                       © Astigmatic (Brian J. Bonislawsky)
+Michroma                        © Vernon Adams
+Pinyon Script                   © Nicole Fally
+Russo One                       © Jovanny Lemonad
+Share Tech Mono                 © Carrois Type Design
