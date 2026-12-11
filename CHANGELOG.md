@@ -2,7 +2,7 @@
 
 Format after “Keep a Changelog”, versions after Semantic Versioning.
 
-## [Unreleased]
+## [0.6.0] – 2026-12-11
 
 ### Added
 

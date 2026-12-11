@@ -2,7 +2,7 @@
 
 [English](../architecture.md) · **Deutsch**
 
-Stand: Version 0.5.0 (2026-12-10). Aufbau angelehnt an arc42, gekürzt auf das, was für dieses Projekt trägt.
+Stand: Version 0.6.0 (2026-12-11). Aufbau angelehnt an arc42, gekürzt auf das, was für dieses Projekt trägt.
 Anforderungen: [requirements.md](requirements.md) · Entscheidungen: [adr/](adr/README.md)
 
 ## 1 Kontext

@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](de/architecture.md)
 
-As of version 0.5.0 (2026-12-10). Structure based on arc42, cut down to what matters for this project.
+As of version 0.6.0 (2026-12-11). Structure based on arc42, cut down to what matters for this project.
 Requirements: [requirements.md](requirements.md) · decisions: [adr/](adr/README.md)
 
 ## 1 Context
