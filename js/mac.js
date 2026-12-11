@@ -21,7 +21,8 @@ const Mac = {
   // while a unit plays Spotify, the Mac sound enters behind that unit's input: heard when it is selected, recorded when REC OUT takes it
   follow() {
     const w = typeof SP !== 'undefined' && SP.target ? SP.target() : null;
-    this.route(!w ? null : w.dev === LT ? LT.mix : w.dev === TT && TT.mac ? TT.mac : Amp.inj[w.inp] || null); // the PL-333 shifts the pitch at the wrong speed
+    // the PL-333 shifts the pitch at the wrong speed; the CT-737 plays it through its playback stage (meters, Dolby, PHONES)
+    this.route(!w ? null : w.dev === LT ? LT.mix : w.dev === TT && TT.mac ? TT.mac : w.dev === Deck && Deck.pbIn ? Deck.pbIn : Amp.inj[w.inp] || null);
   },
   // apps whose sound goes through the stack now (e.g. Spotify: then its own volume stays full, the amp sets the level)
   resync() { if (this.node) this.node.port.postMessage({ resync: true }); }, // back to the short delay (the output was switched)
@@ -55,7 +56,7 @@ const Mac = {
       this.active = false;
       if (this.running) {
         this.running = false; this.err = d.msg ? _t(d.msg) : _t('Capture ended'); this.errT = performance.now();
-        if (/Erlaubnis|Abgriff nicht/.test(this.err)) { this.st.on = false; this.save(); this.hint(); } // no endless retries: on again under ⚙ Einstellungen
+        if (/Permission missing|Tap not possible/.test(d.msg || '')) { this.st.on = false; this.save(); this.hint(); } // no endless retries: on again under ⚙ Einstellungen
       }
     }
   },

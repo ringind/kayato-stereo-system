@@ -2,6 +2,14 @@
 
 Format after “Keep a Changelog”, versions after Semantic Versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- CT-737: the **level meters** show Spotify tapes too. The Mac sound (Spotify plays outside the app) now enters
+  the deck's playback stage instead of behind it, so meters, Dolby and the deck's PHONES get it as with your own files.
+- Mac sound: a missing permission stops the retries again (the check still looked for the old German messages).
+
 ## [0.7.1] – 2026-12-11
 
 ### Fixed
