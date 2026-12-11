@@ -60,9 +60,9 @@ Steckdosen in Home Assistant. Über **AUX** am A-676 spielt eine angeschlossene 
 speist ein Eingang, etwa das Mikrofon des MacBooks, nur das Spektrum des **GR-777**. Einrichtung:
 [docs/de/ir-control.md](docs/de/ir-control.md). Ohne diese Geräte funktioniert alles andere genauso.
 
-### 🔎 YT SEARCH an jedem Player
+### 🔎 YT SEARCH und LYRICS an jedem Player
 Ein Druck öffnet im Browser eine **YouTube-Suche** nach Interpret und laufendem Titel, an Plattenspieler, CD, Radio,
-Tapedeck, Loop-Player und Netzwerk-Player.
+Tapedeck, Loop-Player und Netzwerk-Player; **LYRICS** daneben sucht im Web nach dem Songtext.
 
 ### 🌐 Englisch und Deutsch
 Menüs, Hinweise, Tooltips, Einstellungen und die eingebaute Anleitung gibt es auf Englisch und Deutsch: automatisch wie der
@@ -236,6 +236,6 @@ Die Dokumentation ist auf Englisch geführt; die deutschen Fassungen liegen in [
 - **Spotify** verbietet das Mitschneiden von Streams. Die Aufnahme von Spotify über Mac-Ton ist nur für den privaten
   Gebrauch gedacht, die Verantwortung liegt bei dir.
 - **YouTube** läuft nur über den offiziellen Player; der Ton wird weder abgegriffen noch verändert
-  ([ADR-0006](docs/de/adr/0006-youtube-iframe.md)). YT SEARCH öffnet nur die Suchseite im Browser.
+  ([ADR-0006](docs/de/adr/0006-youtube-iframe.md)). YT SEARCH und LYRICS öffnen nur eine Suchseite im Browser; Songtexte zeigt die App selbst nicht.
 - Die **Sendersuche** nutzt eine inoffizielle TuneIn-Schnittstelle.
 - **Lizenz:** [MIT](LICENSE). Fremdkomponenten unter ihren eigenen Lizenzen: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

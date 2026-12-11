@@ -59,9 +59,9 @@ Home Assistant. Through **AUX** on the A-676, a connected stack plays through th
 such as the MacBook's microphone feeds only the spectrum of the **GR-777**. Set-up:
 [docs/ir-control.md](docs/ir-control.md). Without these devices everything else works just the same.
 
-### 🔎 YT SEARCH on every player
+### 🔎 YT SEARCH and LYRICS on every player
 One press opens a **YouTube search** in the browser for the artist and the track playing, on the turntable, CD, radio,
-tape deck, loop player and network player.
+tape deck, loop player and network player; **LYRICS** next to it searches the web for its lyrics.
 
 ### 🌐 English and German
 Menus, hints, tooltips, settings and the built-in manual are in English or German: automatically like the Mac, or
@@ -235,6 +235,6 @@ All documents are in English; German versions are in [docs/de/](docs/de/README.m
 - **Spotify** forbids recording streams. Recording Spotify via Mac sound is meant for private use only; the
   responsibility is yours.
 - **YouTube** plays only through the official player; the sound is neither captured nor changed
-  ([ADR-0006](docs/adr/0006-youtube-iframe.md)). YT SEARCH only opens the search page in the browser.
+  ([ADR-0006](docs/adr/0006-youtube-iframe.md)). YT SEARCH and LYRICS only open a search page in the browser; the app shows no lyrics itself.
 - The **station search** uses an unofficial TuneIn interface.
 - **Licence:** [MIT](LICENSE). Third-party components under their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

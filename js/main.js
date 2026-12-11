@@ -427,6 +427,8 @@
   for (const d of [Amp, EQ, Tuner, CD, Deck, TT, LT, NP]) d.init();
   // YT SEARCH on the players : what each one plays now, searched on YouTube in the browser
   for (const [id, d] of [['ttYt', TT], ['cdYt', CD], ['tuYt', Tuner], ['dkYt', Deck], ['ltYs', LT], ['npYt', NP]]) on('#' + id, () => ytSearch(d.ytText()));
+  for (const [id, d] of [['ttLy', TT], ['cdLy', CD], ['tuLy', Tuner], ['dkLy', Deck], ['ltLy', LT], ['npLy', NP]]) on('#' + id, () => lyricsSearch(d.ytText()));
+  on('#ltTab', () => tabsSearch(LT.ytText()));
   ZS.init();
   HA.init();
   SP.init();

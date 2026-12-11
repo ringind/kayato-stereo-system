@@ -24,7 +24,7 @@ Anforderungen: [requirements.md](requirements.md) · Entscheidungen: [adr/](adr/
 ```
 
 Externe Dienste werden nur auf Handlung des Nutzers angesprochen (Sender wählen, Spotify verbinden, Video wählen,
-ANLAGE oder IR drücken). YT SEARCH öffnet die YouTube-Suche im Standardbrowser, nicht in der App.
+ANLAGE oder IR drücken). YT SEARCH öffnet die YouTube-Suche, LYRICS eine Websuche (Google) nach dem Songtext, beide im Standardbrowser, nicht in der App.
 Keine Telemetrie, keine Anfragen beim Start an Dritte (Schriften liegen lokal, FR-1).
 
 ## 2 Bausteine

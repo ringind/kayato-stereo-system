@@ -8,6 +8,9 @@ Format after “Keep a Changelog”, versions after Semantic Versioning.
 
 - F-550RDS: **HOMEPAGE** key (addition next to YT SEARCH) opens the website of the station on air, as TuneIn lists
   it, in the browser, e.g. for a studio webcam; without one the display shows `NO SITE` (FR-34).
+- **LYRICS** key next to YT SEARCH on PL-333, PD-7700, F-550RDS, CT-737, PDL-50 and N-737: a web search for the
+  lyrics of the title playing, in the browser (FR-35). On the F-550RDS the three flat keys are now 46 px wide each.
+- PDL-50: **TABS** key (left of LYRICS) searches the web for guitar tabs of the title playing (FR-36).
 
 ## [0.6.0] – 2026-12-11
 

@@ -115,5 +115,7 @@ Order from the top: search field → **“Recently chosen”** (`recent`, if any
 ## 9 Checking
 
 Screenshots from the running app: skill `kayato-run` (`scripts/shot.mjs`); design rules in the workflow: skill `kayato-design`.
-- HOMEPAGE (addition on the F-550RDS): a flat key like YT SEARCH, right next to it; both 72 px wide, from the left edge of MPX MODE to the right edge of RF ATT.
+- HOMEPAGE (addition on the F-550RDS): a flat key like YT SEARCH; YT SEARCH, LYRICS and HOMEPAGE 46 px wide each (5.5 px type), from the left edge of MPX MODE to the right edge of RF ATT.
+- LYRICS (addition on the six units with YT SEARCH): the same flat key next to it (PL-333 40 px left of YT SEARCH, PD-7700 left of YT SEARCH, PDL-50 left of it below PLAY/PAUSE, N-737 below it, LIST shortened to 16 px); on the CT-737 a normal key “LYRICS” below YOUTUBE SEARCH.
+- TABS (addition on the PDL-50): the same flat key left of LYRICS, below ▶▶.
 - YT SEARCH (addition on six units): a flat key (`btn slim`, 6 px type) next to or below the LIST/TITLE key; on the CT-737 a normal key “SEARCH” printed “YOUTUBE” like “TITLE / LIST”.

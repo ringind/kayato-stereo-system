@@ -115,5 +115,7 @@ Reihenfolge von oben: Suchfeld → **„Zuletzt gewählt“** (`recent`, falls v
 ## 9 Prüfen
 
 Screenshots aus der laufenden App: Skill `kayato-run` (`scripts/shot.mjs`), Gestaltungsregeln im Arbeitsablauf: Skill `kayato-design`.
-- HOMEPAGE (Zusatz am F-550RDS): flache Taste wie YT SEARCH, direkt daneben; beide 72 px breit, von der linken Kante von MPX MODE bis zur rechten Kante von RF ATT.
+- HOMEPAGE (Zusatz am F-550RDS): flache Taste wie YT SEARCH; YT SEARCH, LYRICS und HOMEPAGE je 46 px breit (5,5 px Schrift), von der linken Kante von MPX MODE bis zur rechten Kante von RF ATT.
+- LYRICS (Zusatz an den sechs Geräten mit YT SEARCH): dieselbe flache Taste daneben (PL-333 40 px links von YT SEARCH, PD-7700 links von YT SEARCH, PDL-50 links davon unter PLAY/PAUSE, N-737 darunter, LIST auf 16 px gekürzt); am CT-737 eine normale Taste „LYRICS“ unter YOUTUBE SEARCH.
+- TABS (Zusatz am PDL-50): dieselbe flache Taste links von LYRICS, unter ▶▶.
 - YT SEARCH (Ergänzung an sechs Geräten): flache Taste (`btn slim`, 6 px Schrift) neben oder unter der jeweiligen LIST-/TITLE-Taste; am CT-737 eine normale Taste „SEARCH“ mit Aufdruck „YOUTUBE“ wie „TITLE / LIST“.

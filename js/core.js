@@ -390,6 +390,19 @@ function ytSearch(text) {
   const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
   window.open(url, '_blank'); return url;
 }
+// LYRICS on the same players (FR-35): a web search for the lyrics of the running title, in the browser;
+// the app shows no lyrics itself (they are licensed), it only opens the search
+function lyricsSearch(text) {
+  const q = ytQuery(text); if (!q) { notice(_t('LYRICS: no track is playing')); return null; }
+  const url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' lyrics');
+  window.open(url, '_blank'); return url;
+}
+// TABS on the PDL-50 (FR-36): a web search for guitar tabs of the running title, in the browser
+function tabsSearch(text) {
+  const q = ytQuery(text); if (!q) { notice(_t('TABS: no track is playing')); return null; }
+  const url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' guitar tabs');
+  window.open(url, '_blank'); return url;
+}
 // title and artist from an MP3's ID3v2 tag, else from a file name like "Artist - Title"
 async function fileTags(f) {
   let title = f.name.replace(/\.[^.]+$/, ''), artist = '';

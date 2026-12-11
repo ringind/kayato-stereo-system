@@ -24,7 +24,7 @@ Requirements: [requirements.md](requirements.md) · decisions: [adr/](adr/README
 ```
 
 External services are contacted only on a user action (choosing a station, connecting Spotify, choosing a video,
-pressing STEREO or IR). YT SEARCH opens the YouTube search in the default browser, not in the app.
+pressing STEREO or IR). YT SEARCH opens the YouTube search, LYRICS a web search (Google) for the lyrics, both in the default browser, not in the app.
 No telemetry, no requests to third parties at start (fonts are local, FR-1).
 
 ## 2 Building blocks
