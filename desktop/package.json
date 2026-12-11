@@ -1,7 +1,7 @@
 {
   "name": "kayato-stereo-system",
   "productName": "KAYATO Stereo System",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "license": "MIT",
   "description": "KAYATO Stereo System: stand-alone macOS app (Electron)",

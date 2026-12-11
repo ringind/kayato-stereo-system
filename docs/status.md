@@ -7,7 +7,7 @@ As of: 2026-12-11
 
 ## Version
 
-- **0.6.0** (tag `v0.6.0`, release with disk image): English and German. First public version: 0.5.0.
+- **0.7.0** (tag `v0.7.0`, release with disk image): HOMEPAGE, LYRICS and TABS keys. 0.6.0: English and German. First public version: 0.5.0.
 - What came in each version: [CHANGELOG.md](../CHANGELOG.md).
 
 ## In progress

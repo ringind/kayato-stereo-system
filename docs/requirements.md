@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](de/requirements.md)
 
-As of 2026-12-11 · version 0.6.0 · status: implemented (see the “Evidence” column)
+As of 2026-12-11 · version 0.7.0 · status: implemented (see the “Evidence” column)
 
 This document records **what** the macOS app must do and **how** you can tell that it does.
 It follows the structure of ISO/IEC/IEEE 29148 (stakeholder requirements → system requirements → acceptance)
