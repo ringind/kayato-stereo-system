@@ -546,6 +546,8 @@ Object.assign(I18n.DE, {
   "TITLE: show or hide artist and title on the sleeve and the label.": "TITLE: Interpret und Titel auf der Hülle und dem Etikett zeigen oder ausblenden.",
   "to side {s}": "auf Seite {s}",
   "Token deleted.": "Schlüssel gelöscht.",
+  "Token deleted. Paste a new one above and press Save.": "Schlüssel gelöscht. Neuen oben einfügen und Speichern drücken.",
+  "Click again to delete": "Zum Löschen nochmals klicken",
   "Token stored.": "Schlüssel hinterlegt.",
   "Top tracks: ": "Top-Titel: ",
   "Track": "Titel",

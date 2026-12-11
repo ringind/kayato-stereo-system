@@ -87,6 +87,15 @@ async function create() {
   win.loadURL(URL);
   // Spotify login and links open in the normal browser flow; everything else stays in the overlay
   // except the PDL-50's video window (yt.html, the YouTube player): a normal window with a frame, sized and placed freely
+  // right click in a text field or on selected text: the usual edit menu (Electron brings none of its own)
+  win.webContents.on('context-menu', (e, p) => {
+    if (!p.isEditable && !p.selectionText) return;
+    const L = MENU[menuLang] || MENU.en, f = p.editFlags;
+    Menu.buildFromTemplate([
+      { role: 'cut', label: L.cut, enabled: p.isEditable && f.canCut }, { role: 'copy', label: L.copy, enabled: f.canCopy },
+      { role: 'paste', label: L.paste, enabled: p.isEditable && f.canPaste }, { type: 'separator' }, { role: 'selectAll', label: L.selAll, enabled: f.canSelectAll }
+    ]).popup({ window: win });
+  });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(URL + 'yt.html')) return { action: 'allow', overrideBrowserWindowOptions: {
       frame: true, transparent: false, hasShadow: true, backgroundColor: '#000000', resizable: true, alwaysOnTop: false,

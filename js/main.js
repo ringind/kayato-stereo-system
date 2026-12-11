@@ -376,7 +376,16 @@
         HA.poll();
       });
       const del = document.createElement('button'); del.textContent = _t('Delete the token'); del.title = _t('Remove the stored access token from the app');
-      del.addEventListener('click', async () => { if (!await askYes($('#setBtn'), _t('Delete the access token for Home Assistant from the app?'), _t('Delete'))) return; HA.cfg = await HA.io.set({ token: '' }); it.placeholder = _t('none stored yet'); say(_t('Token deleted.')); HA.power = null; HA.ui(); });
+      // confirmed right here (a second click within 5 s): a separate question would close the settings
+      del.addEventListener('click', async () => {
+        if (!del.classList.contains('warn')) {
+          del.classList.add('warn'); del.textContent = _t('Click again to delete'); say(_t('Delete the access token for Home Assistant from the app?'));
+          clearTimeout(del.t); del.t = setTimeout(() => { del.classList.remove('warn'); del.textContent = _t('Delete the token'); }, 5000); return;
+        }
+        clearTimeout(del.t); del.classList.remove('warn'); del.textContent = _t('Delete the token');
+        try { HA.cfg = await HA.io.set({ token: '' }); it.placeholder = _t('none stored yet'); HA.err = null; HA.power = null; say(_t('Token deleted. Paste a new one above and press Save.')); HA.ui(); }
+        catch (e) { say(HA.msg(e), true); }
+      });
       const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;padding:2px 10px;flex-wrap:wrap'; row.append(sv, ts, del); m.append(row, note);
       const gl = document.createElement('label'); gl.className = 'setrow'; gl.title = _t('Pause between repeated IR steps (e.g. several dB on one band). Shorter = faster; too short, and the GR-777 drops steps');
       const gs = document.createElement('span'); gs.textContent = _t('IR step');

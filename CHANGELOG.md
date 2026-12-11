@@ -2,6 +2,14 @@
 
 Format after “Keep a Changelog”, versions after Semantic Versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- ⚙ → IR control → **Delete the token**: confirmed by a second click on the key itself; the settings stay open and
+  say that the token is deleted (the separate question used to close them). An old error message is cleared.
+- **Right-click menu** in text fields (Cut, Copy, Paste, Select All), e.g. to paste a new access token.
+
 ## [0.7.0] – 2026-12-11
 
 ### Added

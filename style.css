@@ -185,6 +185,7 @@ html:not([data-finish]) #ttCue.r i { left: 39%; }
 .pop button.cur { background: rgba(82, 240, 212, .09); box-shadow: inset 3px 0 0 var(--vfd); color: var(--vfd); text-shadow: 0 0 5px var(--vfdg); } /* the track playing now (as in the list window) */
 .pop button.cur small { color: var(--vfd); opacity: .75; }
 .pop button:hover, .pop button:focus-visible { background: #333; outline: none; }
+.pop button.warn { background: #5a1d18; color: #ffd2c8; } /* a second click confirms (e.g. Delete the token) */
 .pop form { display: flex; gap: 6px; padding: 4px; }
 .pop input { flex: 1; font: 16px 'Share Tech Mono', monospace; text-transform: uppercase; background: #000; color: var(--vfd); border: 1px solid #555; border-radius: 4px; padding: 8px; min-width: 0; }
 .pop form button { width: auto; background: #333; text-align: center; }
