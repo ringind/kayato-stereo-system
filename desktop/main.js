@@ -40,18 +40,32 @@ function harden() {
     wc.on('will-attach-webview', ev => ev.preventDefault());
   });
 }
-function menu() {
+// the app menu in the language the page chose (⚙ → Language; set-lang), English until the page reports
+const MENU = {
+  en: { about: 'About KAYATO Stereo System', hide: 'Hide KAYATO Stereo System', others: 'Hide Others', all: 'Show All', quit: 'Quit KAYATO Stereo System',
+    edit: 'Edit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', selAll: 'Select All', view: 'View', reload: 'Reload', dev: 'Developer Tools',
+    win: 'Window', min: 'Minimise', close: 'Close Window', front: 'Bring All to Front', help: 'Help', perm: 'Permissions in System Settings …', rec: 'Show the Recordings Folder in Finder' },
+  de: { about: 'Über KAYATO Stereo System', hide: 'KAYATO Stereo System ausblenden', others: 'Andere ausblenden', all: 'Alle einblenden', quit: 'KAYATO Stereo System beenden',
+    edit: 'Bearbeiten', undo: 'Widerrufen', redo: 'Wiederholen', cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einsetzen', selAll: 'Alles auswählen', view: 'Darstellung', reload: 'Neu laden', dev: 'Entwicklerwerkzeuge',
+    win: 'Fenster', min: 'Im Dock ablegen', close: 'Fenster schließen', front: 'Alle nach vorne bringen', help: 'Hilfe', perm: 'Berechtigungen in den Systemeinstellungen …', rec: 'Aufnahmeordner im Finder zeigen' }
+};
+let menuLang = '';
+function menu(lang = 'en') {
+  lang = lang === 'de' ? 'de' : 'en';
+  if (lang === menuLang) return;
+  menuLang = lang; const L = MENU[lang];
   app.setAboutPanelOptions({ applicationName: 'KAYATO Stereo System', applicationVersion: app.getVersion(),
-    copyright: 'Privates Projekt, nicht zur Weitergabe.',
+    copyright: 'MIT License',
     iconPath: PACKED ? path.join(process.resourcesPath, 'kayato.icns') : undefined });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { role: 'appMenu', submenu: [{ role: 'about', label: 'Über KAYATO Stereo System' }, { type: 'separator' }, { role: 'hide', label: 'KAYATO Stereo System ausblenden' }, { role: 'hideOthers', label: 'Andere ausblenden' }, { role: 'unhide', label: 'Alle einblenden' }, { type: 'separator' }, { role: 'quit', label: 'KAYATO Stereo System beenden' }] },
-    { label: 'Bearbeiten', submenu: [{ role: 'undo', label: 'Widerrufen' }, { role: 'redo', label: 'Wiederholen' }, { type: 'separator' }, { role: 'cut', label: 'Ausschneiden' }, { role: 'copy', label: 'Kopieren' }, { role: 'paste', label: 'Einsetzen' }, { role: 'selectAll', label: 'Alles auswählen' }] },
-    { label: 'Darstellung', submenu: [{ role: 'reload', label: 'Neu laden' }, { role: 'toggleDevTools', label: 'Entwicklerwerkzeuge' }] },
-    { role: 'windowMenu', label: 'Fenster', submenu: [{ role: 'minimize', label: 'Im Dock ablegen' }, { role: 'close', label: 'Fenster schließen' }, { type: 'separator' }, { role: 'front', label: 'Alle nach vorne bringen' }] },
-    { role: 'help', label: 'Hilfe', submenu: [{ label: 'Berechtigungen in den Systemeinstellungen …', click: () => shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture') }, { label: 'Aufnahmeordner im Finder zeigen', click: () => { const d = path.join(app.getPath('music'), 'KAYATO Aufnahmen'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); } }] }
+    { role: 'appMenu', submenu: [{ role: 'about', label: L.about }, { type: 'separator' }, { role: 'hide', label: L.hide }, { role: 'hideOthers', label: L.others }, { role: 'unhide', label: L.all }, { type: 'separator' }, { role: 'quit', label: L.quit }] },
+    { label: L.edit, submenu: [{ role: 'undo', label: L.undo }, { role: 'redo', label: L.redo }, { type: 'separator' }, { role: 'cut', label: L.cut }, { role: 'copy', label: L.copy }, { role: 'paste', label: L.paste }, { role: 'selectAll', label: L.selAll }] },
+    { label: L.view, submenu: [{ role: 'reload', label: L.reload }, { role: 'toggleDevTools', label: L.dev }] },
+    { role: 'windowMenu', label: L.win, submenu: [{ role: 'minimize', label: L.min }, { role: 'close', label: L.close }, { type: 'separator' }, { role: 'front', label: L.front }] },
+    { role: 'help', label: L.help, submenu: [{ label: L.perm, click: () => shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture') }, { label: L.rec, click: () => { const d = path.join(app.getPath('music'), 'KAYATO Aufnahmen'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); } }] }
   ]));
 }
+ipcMain.on('set-lang', (e, lang) => menu(String(lang)));
 
 function loadState() { try { return JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch (e) { return {}; } }
 function saveState() { if (!win) return; fs.writeFileSync(stateFile, JSON.stringify({ ...win.getBounds(), onTop: win.isAlwaysOnTop() })); }
@@ -79,7 +93,7 @@ async function create() {
       minWidth: 240, minHeight: 135, title: 'PDL-50 · YouTube', autoHideMenuBar: true } };
     if (url.startsWith(URL + 'list.html')) return { action: 'allow', overrideBrowserWindowOptions: { // the PDL-50's list (FR-18)
       frame: true, transparent: false, hasShadow: true, backgroundColor: '#161618', resizable: true, alwaysOnTop: false,
-      minWidth: 260, minHeight: 200, title: 'PDL-50 · Titelliste', autoHideMenuBar: true } };
+      minWidth: 260, minHeight: 200, title: 'PDL-50 · Track list', autoHideMenuBar: true } };
     shell.openExternal(url); return { action: 'deny' };
   });
   for (const ev of ['moved', 'resized']) win.on(ev, saveState);
@@ -132,7 +146,7 @@ const TAP_BIN = path.join(BIN, 'kayato-tap'), TAP_SRC = path.join(__dirname, 'ta
 const mtime = f => { try { return fs.statSync(f).mtimeMs; } catch (e) { return 0; } };
 const buildTap = () => PACKED || mtime(TAP_BIN) >= mtime(TAP_SRC) ? Promise.resolve() : new Promise((res, rej) => {
   fs.mkdirSync(path.dirname(TAP_BIN), { recursive: true });
-  execFile('swiftc', ['-O', '-swift-version', '5', TAP_SRC, '-o', TAP_BIN], (err, out, er) => err ? rej(new Error('Hilfsprogramm nicht übersetzbar: ' + String(er).slice(0, 300))) : res());
+  execFile('swiftc', ['-O', '-swift-version', '5', TAP_SRC, '-o', TAP_BIN], (err, out, er) => err ? rej(new Error('Helper could not be compiled: ' + String(er).slice(0, 300))) : res());
 });
 function tapStop() { if (tap) { const p = tap; tap = null; p.kill('SIGTERM'); } }
 async function tapStart() {
@@ -165,7 +179,7 @@ ipcMain.handle('macin', async (e, on) => { if (on) await tapStart(); else tapSto
 const OUT_BIN = path.join(BIN, 'kayato-out'), OUT_SRC = path.join(__dirname, 'outdev.swift');
 const buildOut = () => PACKED || mtime(OUT_BIN) >= mtime(OUT_SRC) ? Promise.resolve() : new Promise((res, rej) => {
   fs.mkdirSync(path.dirname(OUT_BIN), { recursive: true });
-  execFile('swiftc', ['-O', '-swift-version', '5', OUT_SRC, '-o', OUT_BIN], (err, out, er) => err ? rej(new Error('Hilfsprogramm nicht übersetzbar: ' + String(er).slice(0, 300))) : res());
+  execFile('swiftc', ['-O', '-swift-version', '5', OUT_SRC, '-o', OUT_BIN], (err, out, er) => err ? rej(new Error('Helper could not be compiled: ' + String(er).slice(0, 300))) : res());
 });
 const runOut = async args => {
   if (process.platform !== 'darwin') return { err: 'nur auf dem Mac' };
@@ -180,7 +194,7 @@ let lin = null;
 const IN_BIN = path.join(BIN, 'kayato-in'), IN_SRC = path.join(__dirname, 'linein.swift');
 const buildIn = () => PACKED || mtime(IN_BIN) >= mtime(IN_SRC) ? Promise.resolve() : new Promise((res, rej) => {
   fs.mkdirSync(path.dirname(IN_BIN), { recursive: true });
-  execFile('swiftc', ['-O', '-swift-version', '5', IN_SRC, '-o', IN_BIN], (err, out, er) => err ? rej(new Error('Hilfsprogramm nicht übersetzbar: ' + String(er).slice(0, 300))) : res());
+  execFile('swiftc', ['-O', '-swift-version', '5', IN_SRC, '-o', IN_BIN], (err, out, er) => err ? rej(new Error('Helper could not be compiled: ' + String(er).slice(0, 300))) : res());
 });
 function linStop() { if (lin) { const p = lin; lin = null; p.kill('SIGTERM'); } }
 async function linStart(uid, a, b) {
@@ -210,7 +224,7 @@ async function linStart(uid, a, b) {
 }
 ipcMain.handle('linein', async (e, on, uid, a, b) => {
   if (!on) return linStop();
-  if (typeof uid !== 'string' || !uid || uid.length > 300 || ![a, b].every(c => Number.isInteger(c) && c >= 1 && c <= 64)) throw new Error('Eingang ungültig');
+  if (typeof uid !== 'string' || !uid || uid.length > 300 || ![a, b].every(c => Number.isInteger(c) && c >= 1 && c <= 64)) throw new Error('Input not valid');
   await linStart(uid, a, b);
 });
 ipcMain.handle('linein-list', async () => {
@@ -232,7 +246,7 @@ ipcMain.handle('sys-settings', () => shell.openExternal('x-apple.systempreferenc
 // one stack only: a second start (Apps, Dock, launcher) brings the open window forward
 if (!process.env.KAYATO_SNAPSHOT && !app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
-app.whenReady().then(() => { harden(); menu(); HA.register(); return create(); });
+app.whenReady().then(() => { harden(); menu(app.getPreferredSystemLanguages()[0] && /^de\b/i.test(app.getPreferredSystemLanguages()[0]) ? 'de' : 'en'); HA.register(); return create(); });
 app.on('window-all-closed', () => app.quit());
 app.on('activate', () => { if (!win) create(); });
 app.on('quit', () => { tapStop(); linStop(); if (service) service.close(); });

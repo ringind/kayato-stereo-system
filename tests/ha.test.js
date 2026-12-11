@@ -1,7 +1,7 @@
 // FR-19..FR-22: the hi-fi stack through Home Assistant. A stand-in takes the place of the way to the main process
 // (HA.io): nothing reaches Home Assistant, no IR is sent, the socket is not switched. Everything is put back afterwards.
 async T => {
-  const keep = { io: HA.io, cfg: HA.cfg, power: HA.power, mon: HA.mon, names: { ...HA.names }, show: { ...HA.show }, err: HA.err, st: JSON.stringify(HA.st), 
+  const keep = { io: HA.io, cfg: HA.cfg, power: HA.power, mon: HA.mon, own: { ...HA.own }, show: { ...HA.show }, err: HA.err, st: JSON.stringify(HA.st), 
     cd: JSON.stringify(CD.cfg), eq: JSON.stringify(EQ.st), dev: EQ.irDev, devStore: localStorage.getItem('kayato.eqIrDev'), haIr: localStorage.getItem('kayato.haIr'), cdPower: CD.power };
   const calls = [];
   const fake = {
@@ -19,11 +19,11 @@ async T => {
       const pub = await keep.io.get();
       T.check('Schlüssel erreicht die Seite nicht', !('tok' in pub) && !('token' in pub) && typeof pub.hasToken === 'boolean', Object.keys(pub).join());
       let e1 = ''; try { await keep.io.ir('a6767', 'play', 1); } catch (e) { e1 = e.message; }
-      T.check('Hauptprozess weist fremdes Gerät ab', /Unbekanntes Gerät/.test(e1), e1);
+      T.check('Hauptprozess weist fremdes Gerät ab', /Unknown device/.test(e1), e1);
       let e2 = ''; try { await keep.io.ir('pd7700', 'play; rm', 1); } catch (e) { e2 = e.message; }
-      T.check('Hauptprozess weist fremden Befehl ab', /Unbekannter Befehl/.test(e2), e2);
+      T.check('Hauptprozess weist fremden Befehl ab', /Unknown command/.test(e2), e2);
       let e3 = ''; try { await keep.io.set({ url: 'file:///etc/passwd' }); } catch (e) { e3 = e.message; }
-      T.check('Hauptprozess weist falsche Adresse ab', /Adresse ungültig/.test(e3), e3);
+      T.check('Hauptprozess weist falsche Adresse ab', /Address not valid/.test(e3), e3);
     }
     HA.io = fake; HA.cfg = await fake.get(); HA.err = ''; HA.st.bandGap = .05; HA.st.gap = .01; HA.last = null;
     // ANLAGE
@@ -61,7 +61,7 @@ async T => {
     T.check('Zifferntasten wie auf der CU-AP023', ir().join() === 'pd7700/num_3,pd7700/num_10_0,pd7700/num_gt10,pd7700/num_1,pd7700/num_2,pd7700/num_gt10,pd7700/num_2,pd7700/num_10_0', ir().join());
     calls.length = 0;
     $('#cdOpen').click(); [...$('#cdKeys').children].find(b => b.textContent === 'REPEAT').click(); await idle();
-    T.check('Tasten ohne IR-Befehl: nichts gesendet, Hinweis', !ir().length && CD.msg === 'NUR AM GERÄT');
+    T.check('Tasten ohne IR-Befehl: nichts gesendet, Hinweis', !ir().length && CD.msg === 'ON UNIT ONLY');
     [...$('#cdKeys').children].find(b => b.textContent === 'CLEAR').click(); $('#cdRandom').click(); await idle();
     T.check('CLEAR und RANDOM senden IR', ir().join() === 'pd7700/clr,pd7700/random', ir().join());
     calls.length = 0;
@@ -92,7 +92,7 @@ async T => {
       calls.length = 0; const on0 = EQ.st.on, m0 = EQ.st.mode, items = [];
       const mk = window.menu; window.menu = (el, t, list) => items.push(...list);
       try { EQ.irMenu(); } finally { window.menu = mk; }
-      items.find(x => /EQUALIZER steht/.test(x.label)).action(); items.find(x => /Gerät steht auf/.test(x.label)).action(); await idle();
+      items.find(x => x.label.startsWith(_t('Unit: EQUALIZER is {v}', { v: '' }))).action(); items.find(x => x.label.startsWith(_t('Unit is set to {m}', { m: '' }))).action(); await idle();
       T.check('Angleichen im IR-Menü sendet nichts', !ir().length && EQ.st.on === !on0 && EQ.st.mode !== m0, ir().join());
       EQ.st.on = on0; EQ.st.mode = m0; EQ.apply(); EQ.ui();
     }
@@ -117,10 +117,10 @@ async T => {
     T.check('Pause beim Bandwechsel des GR-777', stamps.length === 2 && stamps[1] - stamps[0] >= 380, Math.round(stamps[1] - stamps[0]) + ' ms');
     calls.length = 0; HA.cfg = { hasToken: false };
     const ok = await HA.send('gr777', 'eq_onoff');
-    T.check('Ohne Schlüssel: nichts gesendet, Hinweis', !ok && !calls.length && /nicht eingerichtet/.test(HA.err));
+    T.check('Ohne Schlüssel: nichts gesendet, Hinweis', !ok && !calls.length && HA.err === _t('Home Assistant not set up (⚙ → IR control)'));
   } finally {
     // put everything back (own objects: assign, never delete methods)
-    HA.setNames(keep.names); HA.setShow('power', keep.show.power); HA.setShow('monitor', keep.show.monitor);
+    HA.setNames(keep.own); HA.setShow('power', keep.show.power); HA.setShow('monitor', keep.show.monitor);
     Object.assign(HA, { io: keep.io, cfg: keep.cfg, power: keep.power, mon: keep.mon, err: keep.err, st: JSON.parse(keep.st) });
     Object.assign(CD.cfg, { ir: false }, JSON.parse(keep.cd)); CD.save(); CD.power = keep.cdPower;
     clearTimeout(EQ.irT); delete EQ.st.irUnit; delete EQ.st.irOwn; Object.assign(EQ.st, { ir: false }, JSON.parse(keep.eq)); EQ.irDev = keep.dev; EQ.apply(); store.set('eq', EQ.st);

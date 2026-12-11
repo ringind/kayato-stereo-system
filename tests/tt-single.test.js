@@ -12,7 +12,7 @@ async T => {
     // the platter menu offers a song as a single
     TT.rec = null; TT.motor = false; TT.theta = TT.REST; TT.lidOpen = true; TT.drawRecord();
     $('#ttPlatter').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    T.check('Menü: Spotify-Song als Single', !!curPop && /Spotify-Song als Single/.test(curPop.textContent), curPop ? curPop.textContent.slice(0, 120) : 'kein Menü');
+    T.check('Menü: Spotify-Song als Single', !!curPop && curPop.textContent.includes(_t('Spotify song as a single…')), curPop ? curPop.textContent.slice(0, 120) : 'kein Menü');
     closePop();
   } finally { Object.assign(TT, { rec: keep.rec, motor: keep.motor, theta: keep.theta, lidOpen: keep.lid }); TT.drawRecord(); TT.ui(); }
 }

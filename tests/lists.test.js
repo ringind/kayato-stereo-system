@@ -10,7 +10,7 @@ async T => {
     $('#dkList').click(); await T.w(200);
     const n = document.querySelectorAll('.pop button').length, want = Math.max(1, Deck.starts().length);
     T.check('Deck: Liste dieser Seite geöffnet', n >= 1 && n >= want - 1, [n, want]);
-    T.check('Deck: Titel mit Bandstelle', /bei \d+:\d\d/.test(document.querySelector('.pop button').textContent) || /leer/.test(document.querySelector('.pop button').textContent));
+    T.check('Deck: Titel mit Bandstelle', (t => t.includes(_t('at {t}', { t: '' })) || t.includes(_t('This side is empty')))(document.querySelector('.pop button').textContent));
     closePop();
   } else T.check('Deck: keine Kassette, Liste nicht geprüft', true);
 }

@@ -1,6 +1,8 @@
 # IR-Steuerung: Pioneer- und Logitech-Geräte über Home Assistant
 
-Gehört zu [ADR-0008](adr/0008-ir-steuerung-ueber-home-assistant.md). Optional: Ohne diese Geräte funktioniert die App genauso.
+[English](../ir-control.md) · **Deutsch**
+
+Gehört zu [ADR-0008](adr/0008-ir-control-via-home-assistant.md). Optional: Ohne diese Geräte funktioniert die App genauso.
 
 Mit der IR-Steuerung bedient die App diese Geräte per Infrarot:
 
@@ -24,7 +26,7 @@ liegen in diesem Repo und werden einmal in Home Assistant eingespielt; anlernen 
 
 ## Die Codes
 
-[`ha/broadlink/broadlink_remote_000000000000_codes`](../ha/broadlink/) ist eine Datei im Speicherformat der
+[`ha/broadlink/broadlink_remote_000000000000_codes`](../../ha/broadlink/) ist eine Datei im Speicherformat der
 Broadlink-Integration. `000000000000` ist ein Platzhalter für die MAC des eigenen Broadlink. Unter `data` steht je Gerät
 (`device`) und Befehl (`command`) der Code als Base64-Text:
 
@@ -50,7 +52,7 @@ Broadlink-Integration. `000000000000` ist ein Platzhalter für die MAC des eigen
 Die App ruft die Befehle mit genau diesen Namen auf. Wer ein Gerät mit anderen Codes hat, lernt die Befehle in
 Home Assistant unter denselben Namen neu an (Aktion `remote.learn_command`); an der App ändert sich dann nichts.
 
-Das Hilfsskript [`ha/broadlink/ir-codes.mjs`](../ha/broadlink/ir-codes.mjs) prüft die Datei, zeigt ihren Inhalt,
+Das Hilfsskript [`ha/broadlink/ir-codes.mjs`](../../ha/broadlink/ir-codes.mjs) prüft die Datei, zeigt ihren Inhalt,
 schreibt sie für einen anderen Broadlink um und gibt einzelne Codes aus. Es spricht nie selbst mit Home Assistant.
 
 ```bash
@@ -122,9 +124,9 @@ node ha/broadlink/ir-codes.mjs list
 ## Bedienung
 
 - **PD-7700, Taste IR:** Die Tasten des PD-7700 in der App steuern jetzt den Pioneer PD-7700; die App selbst spielt am
-  PD-7700 nichts. Tasten, die die Fernbedienung nicht hat, zeigen „NUR AM GERÄT“.
+  PD-7700 nichts. Tasten, die die Fernbedienung nicht hat, zeigen „ON UNIT ONLY“.
 - **GR-777, Taste IR:** Ein Pioneer GR-777 folgt der Kurve der App. Infrarot meldet nichts zurück; deshalb stellt ein
-  **ABGLEICH** das Gerät erst auf einen bekannten Stand (IR lange drücken → „ABGLEICH jetzt“). Grundlage ist Speicher E
+  **ABGLEICH** das Gerät erst auf einen bekannten Stand (IR lange drücken → „SYNC jetzt (Abgleich)“). Grundlage ist Speicher E
   (am Gerät einmal flach im PROGRAM-Betrieb ablegen) oder, langsamer, alle Bänder ganz nach unten. Verschluckt das
   Gerät Schritte, unter ⚙ die Pause „IR-Schritt“ verlängern und neu abgleichen.
 - **Z-5500:** Jede Taste entspricht der gleichnamigen Taste der Fernbedienung. Die Anzeige zeigt, was gesendet wurde.
@@ -152,4 +154,4 @@ Die App selbst nutzt diesen Weg nicht. Sie ruft die angelernten Befehle beim Nam
 
 Neue IR-Geräte kommen so hinzu: Befehle in Home Assistant anlernen, die Codes-Datei hier ergänzen, das Gerät in
 `DEVICES` in `desktop/ha.js` eintragen (nur diese Geräte darf die Oberfläche ansprechen) und in seinem Modul
-`HA.send('<device>', '<command>')` aufrufen. Mehr in [CONTRIBUTING.md](../CONTRIBUTING.md).
+`HA.send('<device>', '<command>')` aufrufen. Mehr in [CONTRIBUTING.md](CONTRIBUTING.md).

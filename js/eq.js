@@ -6,11 +6,11 @@ const EQ = {
   st: store.get('eq', { power: false, on: true, sub: false, peak: true, disp: 0, ana: .6, out: .5, L: Array(11).fill(0), R: Array(11).fill(0), mode: 'preset', prog: [null, null, null, null, null], sel: null, mon: false, link: false }),
   // factory curves of the memory keys (both channels, 32 Hz … 16 kHz, ±1 = ±10 dB), after the manual's descriptions
   PRESETS: [
-    ['HEAVY', 'kräftiger, schwerer Bass', [.6, .7, .5, .2, 0, -.1, 0, .1, .2, .2]],
-    ['CLEAR', 'heller, klarer Klang', [0, 0, -.1, -.1, 0, .1, .3, .5, .6, .5]],
-    ['SOFT', 'weicher Klang ohne Schärfe', [.1, .2, .1, 0, 0, -.1, -.2, -.3, -.4, -.5]],
-    ['VISUAL', 'für Video- und TV-Ton', [-.3, -.1, .1, .2, .3, .4, .4, .2, 0, -.2]],
-    ['VOCAL', 'mehr Präsenz für Stimmen', [-.2, -.1, 0, .1, .3, .5, .5, .3, .1, 0]]
+    ['HEAVY', 'strong, heavy bass', [.6, .7, .5, .2, 0, -.1, 0, .1, .2, .2]],
+    ['CLEAR', 'bright, clear sound', [0, 0, -.1, -.1, 0, .1, .3, .5, .6, .5]],
+    ['SOFT', 'soft sound without harshness', [.1, .2, .1, 0, 0, -.1, -.2, -.3, -.4, -.5]],
+    ['VISUAL', 'for video and TV sound', [-.3, -.1, .1, .2, .3, .4, .4, .2, 0, -.2]],
+    ['VOCAL', 'more presence for voices', [-.2, -.1, 0, .1, .3, .5, .5, .3, .1, 0]]
   ],
   save() { store.set('eq', this.st); this.irSched(); },
   // IR (FR-22): the GR-777 follows this curve in +/− steps (1 dB each, both channels: SET L&R on the unit).
@@ -84,14 +84,14 @@ const EQ = {
   },
   irMenu() {
     const s = this.st;
-    menu($('#eqIr'), 'GR-777 · Infrarot', [
-      { label: (s.ir ? 'IR ausschalten' : 'IR einschalten'), sub: 'Kurve der App per Fernbedienungscode an einen Pioneer GR-777', action: () => this.irSet(!s.ir) },
-      { label: 'Gerät steht auf ' + (s.mode === 'preset' ? 'PROGRAM' : 'PRESET'), sub: 'nur die App umstellen, nichts senden: wenn der GR-777 den anderen Betrieb zeigt', action: () => { s.mode = s.mode === 'preset' ? 'program' : 'preset'; s.sel = null; store.set('eq', s); this.ui(); } },
-      { label: 'Gerät: EQUALIZER steht ' + (s.on ? 'aus' : 'an'), sub: 'nur die App umstellen, nichts senden: wenn die EQUALIZER-Anzeige am GR-777 anders steht', action: () => { s.on = !s.on; this.apply(); store.set('eq', s); this.ui(); } },
-      { label: 'ABGLEICH jetzt', sub: HA.st.base === 'floor' ? 'alle Bänder ganz nach unten, dann auf die Kurve (dauert etwa eine Minute)' : 'Speicher E abrufen (am Gerät flach programmiert, PROGRAM-Betrieb), dann auf die Kurve', action: () => this.irSync() },
-      { label: 'Grundlage: Speicher E flach' + (HA.st.base !== 'floor' ? ' ✓' : ''), sub: 'schnell; am GR-777 Speicher E als flache Kurve ablegen', action: () => { HA.st.base = 'mem_e'; HA.save(); } },
-      { label: 'Grundlage: alle Bänder ganz nach unten' + (HA.st.base === 'floor' ? ' ✓' : ''), sub: 'langsam, braucht keinen Speicher', action: () => { HA.st.base = 'floor'; HA.save(); } },
-      { label: 'EQUALIZER OFF/ON senden', sub: 'falls GR-777 und App-EQ nicht gleich ein/aus sind', action: () => HA.send('gr777', 'eq_onoff') }
+    menu($('#eqIr'), _t('GR-777 · infrared'), [
+      { label: (s.ir ? _t('Turn IR off') : _t('Turn IR on')), sub: _t('The app’s curve to a Pioneer GR-777 by remote control codes'), action: () => this.irSet(!s.ir) },
+      { label: _t('Unit is set to {m}', { m: s.mode === 'preset' ? 'PROGRAM' : 'PRESET' }), sub: _t('switch only the app, send nothing: when the GR-777 shows the other mode'), action: () => { s.mode = s.mode === 'preset' ? 'program' : 'preset'; s.sel = null; store.set('eq', s); this.ui(); } },
+      { label: _t('Unit: EQUALIZER is {v}', { v: s.on ? _t('off') : _t('on') }), sub: _t('switch only the app, send nothing: when the EQUALIZER light on the GR-777 differs'), action: () => { s.on = !s.on; this.apply(); store.set('eq', s); this.ui(); } },
+      { label: _t('SYNC now'), sub: HA.st.base === 'floor' ? _t('all bands fully down, then to the curve (takes about a minute)') : _t('recall memory E (programmed flat on the unit, PROGRAM mode), then to the curve'), action: () => this.irSync() },
+      { label: _t('Basis: memory E flat') + (HA.st.base !== 'floor' ? ' ✓' : ''), sub: _t('fast; store memory E on the GR-777 as a flat curve'), action: () => { HA.st.base = 'mem_e'; HA.save(); } },
+      { label: _t('Basis: all bands fully down') + (HA.st.base === 'floor' ? ' ✓' : ''), sub: _t('slow, needs no memory'), action: () => { HA.st.base = 'floor'; HA.save(); } },
+      { label: _t('Send EQUALIZER OFF/ON'), sub: _t('if the GR-777 and the app’s EQ are not both on or both off'), action: () => HA.send('gr777', 'eq_onoff') }
     ]);
   },
   // a profile's settings. IR first (switching it puts back what the unit had), then the profile's curve: with IR on it
@@ -142,7 +142,7 @@ const EQ = {
       st.getVideoTracks().forEach(t => { t.enabled = false; }); // stopping the picture would end the macOS capture, sound included: keep it, tiny and unused
       this.sysStream = st;
       const at = st.getAudioTracks()[0];
-      if (!at) throw new Error('kein Systemton (macOS 13 oder neuer und Bildschirmaufnahme-Erlaubnis nötig)');
+      if (!at) throw new Error(_t('no system sound (needs macOS 13 or later and the screen recording permission)'));
       at.addEventListener('ended', () => { this.sysSrc = null; });
       this.sysSrc = A.ctx.createMediaStreamSource(new MediaStream([at]));
       this.sysSrc.connect(this.agcIn().sysG);
@@ -169,9 +169,9 @@ const EQ = {
   },
   sysHint() { // once per start: say how to let the overlay hear Spotify
     if (this.hinted) return; this.hinted = true;
-    menu($('#eqCanL'), 'Spektrum für Spotify: macOS-Erlaubnis fehlt', [
-      { label: 'Systemeinstellungen öffnen', sub: '„Bildschirm- & Systemaudioaufnahme“ → „KAYATO Stereo System“ einschalten, dann die App neu starten', action: () => window.kayato.sysSettings() },
-      { label: 'Später', sub: 'die Anzeige bleibt bei Spotify dunkel', action: () => {} }
+    menu($('#eqCanL'), _t('Spectrum for Spotify: macOS permission missing'), [
+      { label: _t('Open System Settings'), sub: _t('“Screen & System Audio Recording” → turn on “KAYATO Stereo System”, then restart the app'), action: () => window.kayato.sysSettings() },
+      { label: _t('Later'), sub: _t('the display stays dark with Spotify'), action: () => {} }
     ]);
   },
   agcStep(dt) {
@@ -235,7 +235,7 @@ const EQ = {
     const s = this.st, p = s.power;
     $('#eq').classList.toggle('off', !p);
     const mem = performance.now() - (this.memT || -1e9) < 5000;
-    this.PRESETS.forEach((x, i) => { const b = $('#eqM' + i); b.classList.toggle('down', p && s.sel === i && !mem); b.title = 'Speichertaste ' + 'ABCDE'[i] + ': ' + (s.mode === 'preset' ? 'Preset ' + x[0] + ' (' + x[1] + ')' : s.prog[i] ? 'eigene Kurve ' + 'ABCDE'[i] : 'Platz ' + 'ABCDE'[i] + ' noch leer (MEMORY, dann diese Taste)'); });
+    this.PRESETS.forEach((x, i) => { const b = $('#eqM' + i); b.classList.toggle('down', p && s.sel === i && !mem); b.title = _t('Memory key {k}: ', { k: 'ABCDE'[i] }) + (s.mode === 'preset' ? 'Preset ' + x[0] + ' (' + _t(x[1]) + ')' : s.prog[i] ? _t('own curve {k}', { k: 'ABCDE'[i] }) : _t('slot {k} still empty (MEMORY, then this key)', { k: 'ABCDE'[i] })); });
     led('#eqPowerLed', p);
     led('#eqViMon', p && s.mon); led('#eqViEq', p && s.on); led('#eqPreLed', p && s.mode === 'preset'); led('#eqPrgLed', p && s.mode === 'program');
     this.PRESETS.forEach((_, i) => { led('#eqViP' + i, p && s.on && s.mode === 'preset' && s.sel === i); led('#eqViA' + i, p && s.on && s.mode === 'program' && s.sel === i); });
@@ -245,7 +245,7 @@ const EQ = {
     $('#eqViName').textContent = !p ? '' : !s.on ? 'BYPASS' : s.sel != null ? (s.mode === 'preset' ? this.PRESETS[s.sel][0] : 'PROGRAM ' + 'ABCDE'[s.sel]) : flat ? 'FLAT' : 'MANUAL';
     const now = performance.now();
     led('#eqIrLed', s.ir);
-    $('#eqViSub2').textContent = !p ? '' : s.ir && now - (this.irErrT || -1e9) < 3000 ? 'HA FEHLT' : s.ir && HA.busy ? 'IR SENDET' : s.ir && this.st.irOwn ? 'IR: ' + (s.mode === 'preset' ? 'PRESET' : 'PROGRAM') + (s.sel != null ? ' ' + 'ABCDE'[s.sel] : '') : s.ir && !this.irDev ? 'IR: ABGLEICH' : mem ? 'A–E WÄHLEN' : now - (this.emptyT || -1e9) < 2000 ? 'NICHT BELEGT' : s.mon ? 'TAPE MONITOR' : s.mode === 'preset' ? 'PRESET' : 'PROGRAM';
+    $('#eqViSub2').textContent = !p ? '' : s.ir && now - (this.irErrT || -1e9) < 3000 ? 'NO HA' : s.ir && HA.busy ? 'IR SENDING' : s.ir && this.st.irOwn ? 'IR: ' + (s.mode === 'preset' ? 'PRESET' : 'PROGRAM') + (s.sel != null ? ' ' + 'ABCDE'[s.sel] : '') : s.ir && !this.irDev ? 'IR: SYNC' : mem ? 'SELECT A–E' : now - (this.emptyT || -1e9) < 2000 ? 'EMPTY' : s.mon ? 'TAPE MONITOR' : s.mode === 'preset' ? 'PRESET' : 'PROGRAM';
   },
   // a band switch: one step (1 dB) per press, repeating while held; SET L&R moves both channels
   bump(c, i, d) {
@@ -255,9 +255,9 @@ const EQ = {
   },
   rocker(bank, c, i, x) {
     const el = document.createElement('div'); el.className = 'rocker'; el.style.left = (x - 10) + 'px'; el.style.top = '134px';
-    const name = (c === 'L' ? 'Links ' : 'Rechts ') + this.FL[i] + ' Hz';
+    const name = (c === 'L' ? _t('Left ') : _t('Right ')) + this.FL[i] + ' Hz';
     for (const [cls, d, sign] of [['up', 1, '+'], ['dn', -1, '−']]) {
-      const b = document.createElement('button'); b.className = 'rk ' + cls; b.title = name + ' ' + sign + '1 dB (gedrückt halten wiederholt)'; b.setAttribute('aria-label', name + ' ' + sign);
+      const b = document.createElement('button'); b.className = 'rk ' + cls; b.title = name + ' ' + sign + _t('1 dB (hold to repeat)'); b.setAttribute('aria-label', name + ' ' + sign);
       let t = 0;
       const halt = () => { clearTimeout(t); clearInterval(t); b.classList.remove('down'); };
       b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); b.classList.add('down'); this.bump(c, i, d); A.click && A.click(null, .03); t = setTimeout(() => { t = setInterval(() => this.bump(c, i, d), 90); }, 400); });

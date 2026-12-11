@@ -25,7 +25,7 @@ async T => {
     const r2 = $('#ttPlate').getBoundingClientRect();
     const pt = (x, y) => ({ x: r2.left + (x * K + O.x) / TT.W * r2.width, y: r2.top + (y * K + O.y) / TT.H * r2.height });
     for (const [x, y] of [[TT.C.x - 150, TT.C.y]]) { const q = pt(x, y); document.elementFromPoint(q.x, q.y).dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: q.x, clientY: q.y })); }
-    T.check('Klick auf den leeren Teller öffnet das Menü', !!curPop && /Plattenteller/.test(curPop.textContent), curPop ? curPop.textContent.slice(0, 40) : 'kein Menü');
+    T.check('Klick auf den leeren Teller öffnet das Menü', !!curPop && curPop.textContent.includes(_t('Platter')), curPop ? curPop.textContent.slice(0, 40) : 'kein Menü');
     closePop();
 
     // putting on: with the cover shut, it opens first; meanwhile PLAY does nothing

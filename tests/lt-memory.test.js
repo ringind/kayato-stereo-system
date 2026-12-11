@@ -15,11 +15,11 @@ async T => {
     LT.p = 10; LT.cueIn(); LT.p = 14; LT.cueOut(); LT.setSlow(true); LT.setSpeed(.6); LT.setPitch(2, -15);
     const a = S();
     await press(1, 1000);
-    T.check('langer Druck speichert MEM 1', !!LT.mems()[0] && /MEM 1 GESPEICHERT/.test($('#ltKey').textContent), $('#ltKey').textContent);
+    T.check('langer Druck speichert MEM 1', !!LT.mems()[0] && /MEM 1 STORED/.test($('#ltKey').textContent), $('#ltKey').textContent);
     T.check('Anzeige MEM 1 leuchtet', $('#ltViM1').classList.contains('on'));
     LT.p = 30; LT.cueIn(); LT.p = 33; LT.cueOut(); LT.setSlow(false); LT.setPitch(-1, 10);
     await press(2, 100);
-    T.check('leerer Platz meldet LEER', /MEM 2 LEER/.test($('#ltKey').textContent), $('#ltKey').textContent);
+    T.check('leerer Platz meldet LEER', /MEM 2 EMPTY/.test($('#ltKey').textContent), $('#ltKey').textContent);
     await press(1, 100);
     T.check('kurzer Druck ruft MEM 1 ab', S() === a, S());
     LT.p = 50; LT.cueIn(); LT.p = 52; LT.cueOut(); const last = S();

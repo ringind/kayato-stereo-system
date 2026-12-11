@@ -1,125 +1,133 @@
-# FAQ und Fehlersuche
+# FAQ and troubleshooting
 
-Kurze Antworten auf häufige Fragen und Probleme. Zuerst lohnt sich fast immer ein Blick auf die Freigaben in
-**Systemeinstellungen → Datenschutz & Sicherheit**. Einzelheiten zu jeder Freigabe stehen in [permissions.md](permissions.md).
+**English** · [Deutsch](de/faq.md)
 
-## Installation und Start
+Short answers to common questions and problems. A look at the permissions in **System Settings → Privacy & Security**
+is almost always worth it first. Details on each permission are in [permissions.md](permissions.md).
 
-### macOS sagt, die App kann nicht geöffnet werden
+## Installing and starting
 
-Die Releases sind ad hoc signiert, aber nicht notarisiert. Beim ersten Start: **Fertig** wählen, dann
-**Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“** und mit dem Passwort bestätigen. Danach startet
-die App normal ([permissions.md](permissions.md#gatekeeper-beim-ersten-start)).
+### macOS says the app cannot be opened
 
-### Die App startet, aber das Fenster bleibt leer
+The releases are signed ad hoc but not notarised. On the first start: choose **Done**, then
+**System Settings → Privacy & Security → “Open Anyway”** and confirm with your password. After that the app starts
+normally ([permissions.md](permissions.md#gatekeeper-on-the-first-start)).
 
-Die App braucht den Port **8765** auf `127.0.0.1`. Läuft schon eine zweite Instanz oder ein anderes Programm auf diesem
-Port, die App ganz beenden (⌘Q) und neu starten. Prüfen im Terminal:
+### The app starts, but the window stays empty
+
+The app needs port **8765** on `127.0.0.1`. If a second instance or another program is already running on this port,
+quit the app completely (⌘Q) and start it again. To check in Terminal:
 
 ```bash
 lsof -nP -iTCP:8765 -sTCP:LISTEN
 ```
 
-## Freigaben (Berechtigungen)
+### How do I switch the language?
 
-### Nach einem Update fragt macOS alles neu, oder eine Funktion geht plötzlich nicht mehr
+⚙ Settings → **Language**: “Automatic” follows the Mac's preferred language (System Settings → General → Language &
+Region), or choose English or Deutsch. The fronts and displays of the units are English in both languages.
 
-macOS ordnet Freigaben der Bundle-ID und der Signatur zu. Eine ad hoc signierte App gilt nach einem Update oft als
-neue App: Freigaben werden neu abgefragt, oder der Schalter steht noch auf an und wirkt trotzdem nicht. Abhilfe:
+## Permissions
 
-1. In den Systemeinstellungen den Schalter bei **KAYATO Stereo System** einmal **aus- und wieder einschalten**.
-2. Hilft das nicht, die Freigabe zurücksetzen und beim nächsten Gebrauch neu erteilen, z. B. für das Mikrofon:
+### After an update macOS asks for everything again, or a feature suddenly stops working
+
+macOS ties permissions to the bundle ID and the signature. After an update, an ad hoc signed app often counts as a new
+app: permissions are asked for again, or the switch is still on and yet has no effect. Remedy:
+
+1. In System Settings, switch **KAYATO Stereo System** **off and on again** once.
+2. If that does not help, reset the permission and grant it again on next use, e.g. for the microphone:
 
    ```bash
    tccutil reset Microphone local.kayato.stereo
    ```
 
-   Weitere Namen: `AudioCapture` (Systemaudio), `ScreenCapture` (Bildschirm- & Systemaudioaufnahme).
+   Other names: `AudioCapture` (system audio), `ScreenCapture` (Screen & System Audio Recording).
 
-Wurde eine Frage von macOS versehentlich mit **Nicht erlauben** beantwortet, fragt macOS nicht noch einmal. Dann den
-Schalter in den Systemeinstellungen selbst einschalten.
+If a macOS question was accidentally answered with **Don't Allow**, macOS does not ask again. Then turn the switch on
+yourself in System Settings.
 
-### AUX am A-676 bleibt stumm, die Pegel zeigen nichts
+### AUX on the A-676 stays silent, the meters show nothing
 
-AUX liest einen Eingang der Soundkarte. Dafür braucht die App die Freigabe **Mikrofon**. Ohne sie liefert macOS nur
-Stille, ohne Fehlermeldung.
+AUX reads an input of the sound card. For this, the app needs the **Microphone** permission. Without it, macOS
+delivers only silence, without an error message.
 
-- **Systemeinstellungen → Datenschutz & Sicherheit → Mikrofon → KAYATO Stereo System** einschalten.
-- Unter ⚙ im Abschnitt **„A-676 AUX ← Soundkarten-Eingang“** prüfen, ob das richtige Gerät und die richtigen Kanäle
-  gewählt sind (z. B. Kanäle 3/4).
-- Steht dort die Verwendung auf „nur Anzeige (GR-777)“, ist der Eingang absichtlich nicht auf den Lautsprechern zu hören.
+- Turn on **System Settings → Privacy & Security → Microphone → KAYATO Stereo System**.
+- Under ⚙, in the section **“A-676 AUX ← sound card input”**, check that the right device and the right channels are
+  chosen (e.g. channels 3/4).
+- If the use is set to “display only (GR-777)”, the input is deliberately not heard on the speakers.
 
-### Die Spektrum-Anzeige des GR-777 bleibt flach
+### The GR-777 spectrum display stays flat
 
-Die Anzeige zeigt, was gerade durch die Anlage läuft. Je nach Quelle braucht sie eine Freigabe:
+The display shows what is running through the stack. Depending on the source, it needs a permission:
 
-| Quelle | Nötige Freigabe |
+| Source | Permission needed |
 |---|---|
-| Spotify, Browser, andere Apps („Mac-Ton über den Verstärker“) | **Nur Systemaudioaufnahme** |
-| Spotify ohne Mac-Ton (ADPT/TAPE 3) | **Bildschirm- & Systemaudioaufnahme**, danach App neu starten |
-| AUX | **Mikrofon** (siehe oben) |
-| CD, Platte, Kassette, Radio, PDL-50 | keine |
+| Spotify, browser, other apps (“Mac sound through the amplifier”) | **System Audio Recording Only** |
+| Spotify without Mac sound (ADPT/TAPE 3) | **Screen & System Audio Recording**, then restart the app |
+| AUX | **Microphone** (see above) |
+| CD, record, cassette, radio, PDL-50 | none |
 
-Bleibt die Anzeige trotz Freigabe flach, kommt kein Ton an: siehe die Spotify-Fragen unten.
+If the display stays flat despite the permission, no sound is arriving: see the Spotify questions below.
 
-### „Mac-Ton über den Verstärker“ lässt sich nicht einschalten
+### “Mac sound through the amplifier” cannot be switched on
 
-Nötig ist macOS 14.4 oder neuer und die Freigabe **Nur Systemaudioaufnahme** (unten im Abschnitt „Bildschirm- &
-Systemaudioaufnahme“). Danach unter ⚙ → **Ton** „Mac-Ton über den Verstärker“ aus- und wieder einschalten; ein Neustart der App ist nicht nötig.
+It needs macOS 14.4 or later and the **System Audio Recording Only** permission (at the bottom of the section
+“Screen & System Audio Recording”). Then switch “Mac sound through the amplifier” off and on again under ⚙ → **Sound**;
+the app does not need a restart.
 
-### Der Schlüsselbund fragt nach meinem Passwort
+### The keychain asks for my password
 
-Der Zugangsschlüssel für Home Assistant liegt verschlüsselt im Schlüsselbund. Nach einem Update kann macOS einmal um
-Zugriff bitten: Passwort eingeben und **Immer erlauben** wählen. Wurde die Frage abgelehnt, oder meldet die App danach
-„Kein Zugangsschlüssel hinterlegt“, den Schlüssel unter ⚙ → **IR-Steuerung** einfach neu eintragen.
+The access token for Home Assistant is kept encrypted in the keychain. After an update, macOS may ask for access once:
+enter your password and choose **Always Allow**. If the question was declined, or the app then reports “No access token
+stored”, simply enter the token again under ⚙ → **IR control**.
 
 ## Spotify
 
-### Die App kann Spotify nicht steuern (kein Gerät, Tasten ohne Wirkung)
+### The app cannot control Spotify (no device, keys have no effect)
 
-KAYATO steuert Spotify über **Spotify Connect**: Gespielt wird in der Spotify-App (oder auf einem anderen
-Spotify-Gerät), KAYATO schickt nur die Befehle. Das geht nur mit Geräten, die Spotify gerade als verfügbar meldet.
+KAYATO controls Spotify through **Spotify Connect**: playback happens in the Spotify app (or on another Spotify
+device), KAYATO only sends the commands. This only works with devices that Spotify currently reports as available.
 
-- **Spotify-App öffnen und dort kurz einen Titel starten.** Hat die Spotify-App lange nichts gespielt oder die Verbindung
-  verloren, meldet sie sich bei Spotify Connect ab; nach dem Abspielen ist sie wieder als Gerät da.
-- Hilft das nicht: Spotify-App ganz beenden (⌘Q) und neu öffnen.
-- Die Spotify-App und KAYATO müssen mit **demselben Spotify-Konto** angemeldet sein.
-- Für die Steuerung ist **Spotify Premium** nötig; ohne Premium lehnt Spotify Steuerbefehle ab.
+- **Open the Spotify app and briefly start a track there.** If the Spotify app has not played anything for a long time
+  or lost its connection, it drops out of Spotify Connect; after playing, it is available as a device again.
+- If that does not help: quit the Spotify app completely (⌘Q) and open it again.
+- The Spotify app and KAYATO must be signed in with **the same Spotify account**.
+- Control needs **Spotify Premium**; without Premium, Spotify rejects control commands.
 
-### Spotify spielt, aber man hört nichts (und der GR-777 zeigt nichts)
+### Spotify plays, but nothing can be heard (and the GR-777 shows nothing)
 
-Häufigste Ursache: **In der Spotify-App ist die Ausgabe stummgeschaltet** oder die Lautstärke steht auf null. KAYATO
-regelt die Lautstärke über den Verstärker, sieht die Stummschaltung der Spotify-App aber nicht als eigene Einstellung.
+The most common cause: **the output is muted in the Spotify app**, or its volume is at zero. KAYATO sets the volume via
+the amplifier but does not see the Spotify app's mute as a setting of its own.
 
-- In der Spotify-App unten rechts das **Lautsprechersymbol** prüfen: Stummschaltung aufheben, Regler hochziehen.
-- Danach regelt der Lautstärkeknopf am A-676 wieder wie gewohnt.
-- Außerdem prüfen: Ausgabe unter ⚙ → **„A-676 SPEAKERS → Ausgabe“** und die Lautstärke des Mac selbst.
+- In the Spotify app, check the **speaker icon** at the bottom right: unmute and raise the slider.
+- After that, the volume knob on the A-676 works as usual again.
+- Also check: the output under ⚙ → **“A-676 SPEAKERS → output”** and the volume of the Mac itself.
 
-### Spotify-Anmeldung schlägt fehl („INVALID_CLIENT“, „Invalid redirect URI“)
+### Spotify sign-in fails (“INVALID_CLIENT”, “Invalid redirect URI”)
 
-In der App auf [developer.spotify.com](https://developer.spotify.com/dashboard) muss als Redirect-URI genau
-`http://127.0.0.1:8765/` eingetragen sein, und die Client-ID unter ⚙ muss zu dieser App passen.
+In your app on [developer.spotify.com](https://developer.spotify.com/dashboard), exactly `http://127.0.0.1:8765/` must
+be entered as the redirect URI, and the client ID under ⚙ must belong to this app.
 
-### Warum kann ich Spotify-Titel nicht aufnehmen oder in Tonhöhe und Tempo ändern?
+### Why can't I record Spotify tracks or change their pitch and tempo?
 
-Spotify erlaubt das in seinen Bedingungen nicht. Aufnahme, Tonhöhe und Tempo gibt es deshalb nur für eigene Dateien
-(CD, Platte, PDL-50).
+Recording Spotify and changing its pitch or tempo work only in the Mac app with “Mac sound through the amplifier”, and
+Spotify's terms forbid recording; the manual in the app describes the details. Pitch and tempo work freely for your
+own files (CD, record, PDL-50).
 
-## IR-Steuerung (Home Assistant)
+## IR control (Home Assistant)
 
-### Die App erreicht Home Assistant nicht
+### The app cannot reach Home Assistant
 
-- Freigabe **Lokales Netzwerk** für KAYATO Stereo System einschalten (macOS 15 und neuer).
-- Meldung „Home Assistant nicht erreichbar“: Adresse unter ⚙ → **IR-Steuerung** prüfen, z. B. `http://homeassistant.local:8123`.
-- „Zugangsschlüssel abgelehnt (401)“: in Home Assistant einen neuen langlebigen Zugangsschlüssel erstellen und eintragen.
+- Turn on the **Local Network** permission for KAYATO Stereo System (macOS 15 and later).
+- Message “Home Assistant not reachable”: check the address under ⚙ → **IR control**, e.g. `http://homeassistant.local:8123`.
+- “Access token rejected (401)”: create a new long-lived access token in Home Assistant and enter it.
 
-### Ein Gerät reagiert nicht auf IR
+### A unit does not react to IR
 
-Infrarot meldet nichts zurück. Sichtlinie zwischen Broadlink und Gerät prüfen und in Home Assistant unter
-**Entwicklerwerkzeuge → Aktionen** einen Befehl direkt senden. Einrichtung und Befehlsnamen:
-[ir-steuerung.md](ir-steuerung.md).
+Infrared reports nothing back. Check the line of sight between the Broadlink and the unit, and send a command directly
+in Home Assistant under **Developer tools → Actions**. Set-up and command names: [ir-control.md](ir-control.md).
 
-## Noch nicht gelöst?
+## Still not solved?
 
-Ein Issue auf GitHub mit macOS-Version, App-Version (Menü **KAYATO Stereo System → Über KAYATO Stereo System**) und einer kurzen
-Beschreibung hilft am meisten. Bitte keine Zugangsschlüssel, Client-IDs oder persönlichen Daten mitschicken.
+An issue on GitHub with the macOS version, the app version (menu **KAYATO Stereo System → About KAYATO Stereo System**)
+and a short description helps most. Please do not include access tokens, client IDs or personal data.

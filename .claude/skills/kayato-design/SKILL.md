@@ -3,24 +3,25 @@ name: kayato-design
 description: Visual rules for the KAYATO Stereo System app (kayato-stereo-system) - colours, fonts, unit layout, controls, menus, finishes. Use before adding or restyling anything visible in index.html, style.css or a device front in js/, when matching a device to a photo, and to check a visual change with screenshots.
 ---
 
-# Gestaltung der KAYATO-App
+# Designing the KAYATO app
 
-Maßgeblich ist [`docs/design-system.md`](../../../docs/design-system.md): zuerst lesen, bei Abweichungen nachziehen.
+[`docs/design-system.md`](../../../docs/design-system.md) is authoritative: read it first and update it (and `docs/de/design-system.md`) where things differ.
 
-## Kurz
+## In short
 
-- **Schwarze Front: Modellnamen gold (`--gold`), Anzeigen türkis (`--vfd`)** – auch wenn eine Vorlage anders wirkt.
-- Gerät = `section.unit#id`, 1140 px breit, Inhalte absolut in px; Siebdruck `.t` (Michroma 6 px, `--print`), Tasten `.btn`, Regler `Knob()`, Anzeigen `.vfd` mit `.seg`/`.vt`/`.vi`/`.vtx`.
-- Farben nur über Tokens (`--print --dim --gold --vfd --vfdg --vfdoff`), damit die Finishes Silber und Gold mitziehen; neue Bauteile brauchen ggf. eine `html[data-finish] …`-Regel.
-- Menüs: `popup/menu/searchMenu/ask` aus `js/core.js`, nicht selbst bauen; Zeilen ≥ 44 px, deutscher Text, Stern für Favoriten, „Zuletzt gewählt“ über `recent`.
-- Zusätze klein und im Stil des Geräts, mit `title` und Satz in der Anleitung.
-- Nur Schriften aus `fonts/`.
+- **Black front: model names gold (`--gold`), displays turquoise (`--vfd`)** – even if a template looks different.
+- Unit = `section.unit#id`, 1140 px wide, content absolute in px; screen printing `.t` (Michroma 6 px, `--print`), keys `.btn`, knobs `Knob()`, displays `.vfd` with `.seg`/`.vt`/`.vi`/`.vtx`.
+- Colours only via tokens (`--print --dim --gold --vfd --vfdg --vfdoff`), so that the silver and gold finishes follow; new parts may need an `html[data-finish] …` rule.
+- Menus: `popup/menu/searchMenu/ask` from `js/core.js`, do not build your own; rows ≥ 44 px, text in English via `_t()` (German in `js/i18n-de.js`), star for favourites, “Recently chosen” via `recent`.
+- Printing and displays on the fronts are English in both app languages.
+- Additions small and in the unit's style, with a `title` and a sentence in the manual (both languages).
+- Only fonts from `fonts/`.
 
-## Prüfen
+## Checking
 
-1. App mit Debug-Port laufen lassen (Skill `kayato-run`).
-2. Screenshot des Geräts: `node .claude/skills/kayato-run/scripts/shot.mjs <scratchpad>/x.png "#amp" 1.5`, ansehen und mit der Vorlage vergleichen (Lage, Größe, Schriftgewicht, Farbe).
-3. Finishes durchschalten und je ein Bild machen, danach zurück auf den vorigen Wert:
-   `node .claude/skills/kayato-run/scripts/eval.mjs "Prof.devSnap().surface"` merken; umschalten mit `Prof.devApply({ surface: { ...<gemerkt>, f: 'silver' } })`, zum Schluss `Prof.devApply({ surface: <gemerkt> })`.
-4. Ausgeschalteten Zustand (`.unit.off`) und offene Menüs mit ansehen.
-5. Neue Tokens, Bauteile oder Regeln in `docs/design-system.md` eintragen.
+1. Have the app running with the debug port (skill `kayato-run`).
+2. Screenshot of the unit: `node .claude/skills/kayato-run/scripts/shot.mjs <scratchpad>/x.png "#amp" 1.5`, look at it and compare with the template (position, size, font weight, colour).
+3. Step through the finishes and take one picture each, then go back to the previous value:
+   note `node .claude/skills/kayato-run/scripts/eval.mjs "Prof.devSnap().surface"`; switch with `Prof.devApply({ surface: { ...<noted>, f: 'silver' } })`, finally `Prof.devApply({ surface: <noted> })`.
+4. Look at the switched-off state (`.unit.off`) and open menus as well, in both languages (`I18n.set('en'|'de')`, then back to the previous `I18n.pref()`).
+5. Enter new tokens, parts or rules in `docs/design-system.md` and `docs/de/design-system.md`.

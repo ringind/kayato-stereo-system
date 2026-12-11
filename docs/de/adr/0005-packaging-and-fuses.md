@@ -14,7 +14,7 @@ und gegen Missbrauch der Electron-Laufzeit gehärtet sein (NFR-1).
 4. paketiert mit dem offiziellen `@electron/packager` (ASAR-Archiv, Hilfsprogramme unter `Contents/Resources/bin`),
 5. setzt Electron-Fuses mit `@electron/fuses`: `RunAsNode` aus, `EnableNodeOptionsEnvironmentVariable` aus,
    `EnableNodeCliInspectArguments` aus, `EnableEmbeddedAsarIntegrityValidation` an, `OnlyLoadAppFromAsar` an,
-6. signiert mit `@electron/osx-sign` (siehe [ADR-0004](0004-signatur.md)),
+6. signiert mit `@electron/osx-sign` (siehe [ADR-0004](0004-signing.md)),
 7. erstellt mit `--dmg` ein Disk-Image und installiert mit `--install` nach `/Applications` (sonst `~/Applications`).
 
 `EnableCookieEncryption` bleibt aus: Es würde einen Schlüsselbund-Dialog auslösen; die App speichert keine Anmeldung in Cookies.

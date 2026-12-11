@@ -22,7 +22,7 @@ async T => {
     calls.length = 0; $('#zsOptical').click(); $('#zsMute').click(); await idle();
     T.check('Eingang und MUTE senden ihren Code, Anzeige folgt', calls.join() === 'z5500/optical×1,z5500/mute×1' && ZS.st.input === 'optical' && $('#zsViOptical').classList.contains('on'), calls.join());
     calls.length = 0; HA.cfg = { hasToken: false }; $('#zsTest').click(); await idle();
-    T.check('Ohne Home Assistant: nichts gesendet, Hinweis', !calls.length && /HA FEHLT/.test($('#zsMain').textContent));
+    T.check('Ohne Home Assistant: nichts gesendet, Hinweis', !calls.length && /NO HA/.test($('#zsMain').textContent));
   } finally {
     Object.assign(HA, { io: keep.io, cfg: keep.cfg }); Object.assign(ZS.st, JSON.parse(keep.st)); ZS.save(); ZS.shown = keep.shown; ZS.ui();
   }

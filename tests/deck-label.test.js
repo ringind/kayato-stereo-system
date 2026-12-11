@@ -8,7 +8,7 @@ async T => {
     T.check('Leerkassette ist unbeschriftet', Cass.title(Deck.cass) === '');
     if (!Deck.door) Deck.toggleDoor(); await T.w(500);
     Deck.wellMenu(); await T.w(200);
-    const item = [...document.querySelectorAll('.pop button')].find(b => /beschriften/.test(b.textContent));
+    const item = [...document.querySelectorAll('.pop button')].find(b => b.textContent.includes(_t('Label the cassette…')));
     T.check('Menü bietet „Kassette beschriften…“', !!item);
     item.click(); await T.w(200);
     document.querySelector('.pop input').value = 'Probe Mix 1991'; document.querySelector('.pop form').requestSubmit(); await T.w(300);
@@ -18,7 +18,7 @@ async T => {
     let url = null;
     window.fetch = (u, o) => /rec\/start/.test(u) ? (url = decodeURIComponent(u), Promise.resolve(new Response('{"error":"test"}'))) : keep.fetch(u, o);
     Deck.startRec(); await T.w(300);
-    T.check('Aufnahme heißt wie die Kassette', url && url.endsWith('name=Probe Mix 1991 - Seite A'), url);
+    T.check('Aufnahme heißt wie die Kassette', url && url.endsWith('name=Probe Mix 1991 - ' + _t('Side') + ' A'), url);
   } finally {
     window.fetch = keep.fetch; if (Deck.tap) Deck.tap.port.postMessage('stop'); Deck.take = null; Deck.mode = 'stop'; Deck.levels(); Deck.recErr = null;
     Deck.cass = keep.cass; const m = JSON.parse(keep.media); Deck.media = m; Media.save('deck', m);

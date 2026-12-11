@@ -1,67 +1,74 @@
-# Entwickeln, bauen, testen, ausliefern
+# Developing, building, testing, releasing
 
-## Werkzeuge (nur auf dem Entwickler-Mac)
+**English** · [Deutsch](de/development.md)
 
-| Werkzeug | Wofür | Prüfen |
+## Tools (only on the developer's Mac)
+
+| Tool | What for | Check |
 |---|---|---|
-| Node.js ≥ 20 mit npm | Electron, Build, Tests | `node -v` |
-| Xcode Command Line Tools | `swiftc`, `codesign`, `iconutil` für Hilfsprogramme, Symbol, Signatur | `xcode-select -p` |
-| Zertifikat „Apple Development“ (optional) | stabile Signatur, Freigaben bleiben erhalten | `security find-identity -v -p codesigning` |
+| Node.js ≥ 20 with npm | Electron, build, tests | `node -v` |
+| Xcode Command Line Tools | `swiftc`, `codesign`, `iconutil` for helpers, icon, signature | `xcode-select -p` |
+| “Apple Development” certificate (optional) | stable signature, permissions are kept | `security find-identity -v -p codesigning` |
 
-Die fertige App braucht keins davon.
+The finished app needs none of these.
 
-## Abhängigkeiten
+## Dependencies
 
-In `desktop/package.json`, Versionen über `desktop/package-lock.json` festgelegt (`npm ci` installiert genau diese):
+In `desktop/package.json`, versions pinned via `desktop/package-lock.json` (`npm ci` installs exactly these):
 
-| Paket | Art | Zweck |
+| Package | Kind | Purpose |
 |---|---|---|
-| `electron` 45.6.1 | Build | Laufzeit (exakte Version) |
-| `@electron/packager`, `@electron/fuses`, `@electron/osx-sign` | Build | offizielle Electron-Werkzeuge für Paket, Fuses, Signatur |
-| `@breezystack/lamejs` | Laufzeit | MP3-Kodierung ([ADR-0003](adr/0003-mp3-ohne-ffmpeg.md)) |
+| `electron` 45.6.1 | build | runtime (exact version) |
+| `@electron/packager`, `@electron/fuses`, `@electron/osx-sign` | build | official Electron tools for bundle, fuses, signature |
+| `@breezystack/lamejs` | runtime | MP3 encoding ([ADR-0003](adr/0003-mp3-without-ffmpeg.md)) |
 
-## Entwickeln
+## Developing
 
 ```bash
 cd desktop && npm ci && npm start
 ```
 
-`npm start` startet Electron mit dem Code aus dem Projektordner: Die Oberfläche kommt direkt aus dem Repo, Änderungen
-an `js/`, `index.html`, `style.css` sind nach „Darstellung → Neu laden“ (⌘R) sichtbar. Die Swift-Hilfsprogramme werden
-in diesem Modus bei Bedarf nach `desktop/bin/` übersetzt. Änderungen an `desktop/main.js` oder `server.js` brauchen einen Neustart.
+`npm start` starts Electron with the code from the project folder: the page comes straight from the repo, and changes
+to `js/`, `index.html`, `style.css` are visible after “View → Reload” (⌘R). In this mode the Swift helpers are compiled
+into `desktop/bin/` when needed. Changes to `desktop/main.js` or `server.js` need a restart.
 
-## Bauen
+### Texts and languages
+
+Visible texts outside the unit fronts are written in English with `_t('…')` (placeholders `{name}`, plurals with
+`_t.n(n, '{n} track', '{n} tracks')`) and get a German entry in `js/i18n-de.js`. Static texts in `index.html` are
+English in `title`, `aria-label`, `placeholder` or in elements marked `data-t`; `I18n.apply()` translates them. Texts on
+the fronts and displays stay English and are not passed through `_t`. The manual in `index.html` exists in both
+languages (`<div class="nl" lang="en">` and `lang="de"`). Background: [ADR-0009](adr/0009-two-languages.md).
+
+## Building
 
 ```bash
-cd desktop && npm run dist           # baut nach desktop/dist/
-cd desktop && npm run dist:install   # und installiert nach /Applications
+cd desktop && npm run dist           # builds into desktop/dist/
+cd desktop && npm run dist:install   # and installs into /Applications
 ```
 
-`build.mjs` stellt den App-Inhalt zusammen, übersetzt die Hilfsprogramme, erzeugt das Symbol aus
-`assets/kayato-icon.webp`, paketiert, setzt die Fuses, signiert und prüft die Signatur. Ablauf und Gründe:
-[ADR-0005](adr/0005-paketierung-und-fuses.md). Neue Dateien der Oberfläche müssen in der Liste `WEB` in `build.mjs` stehen
-(Ordner `js/`, `fonts/`, `assets/` werden ganz übernommen).
+`build.mjs` assembles the app content, compiles the helpers, creates the icon from `assets/kayato-icon.webp`, packages,
+sets the fuses, signs and checks the signature. Steps and reasons: [ADR-0005](adr/0005-packaging-and-fuses.md). New
+files of the page must be in the `WEB` list in `build.mjs` (the folders `js/`, `fonts/`, `assets/` are taken over whole).
 
-Vor dem Installieren die laufende App beenden (⌘Q), sonst ersetzt der Build sie unter dem laufenden Prozess.
+Quit the running app (⌘Q) before installing; otherwise the build replaces it under the running process.
 
-### Disk-Image für einen anderen Mac
+### Disk image for another Mac
 
 ```bash
 cd desktop && npm run dist:dmg
 ```
 
-erzeugt zusätzlich `desktop/dist/KAYATO Stereo System-<Version>.dmg` (APFS, komprimiert, mit dem Zertifikat signiert,
-sonst ad hoc).
-Darin liegen die App und ein Verweis „Programme“: Image öffnen, App auf „Programme“ ziehen, Image auswerfen.
-Weil die App nicht notarisiert ist, verlangt Gatekeeper auf dem anderen Mac beim ersten Start einmal „Dennoch öffnen“
-([permissions.md](permissions.md#gatekeeper-beim-ersten-start)); dort müssen auch die Freigaben neu erteilt werden.
-Für eine Veröffentlichung `npm run dist:release` nehmen (siehe unten): Ein mit dem eigenen Zertifikat signiertes
-Image enthält dessen Namen.
+additionally creates `desktop/dist/KAYATO Stereo System-<version>.dmg` (APFS, compressed, signed with the certificate,
+otherwise ad hoc). It contains the app and an “Applications” link: open the image, drag the app onto “Applications”,
+eject the image. As the app is not notarised, Gatekeeper on the other Mac asks once for “Open Anyway” on the first
+start ([permissions.md](permissions.md#gatekeeper-on-the-first-start)); the permissions must be granted again there too.
+For a publication use `npm run dist:release` (see below): an image signed with your own certificate contains its name.
 
-## Testen
+## Testing
 
-1. Dienst ohne App (kein Netz nötig): `node tests/server.test.mjs`
-2. Alles in der laufenden App: App mit Debug-Port starten, dann die Testsuite.
+1. The service without the app (no network needed): `node tests/server.test.mjs`
+2. Everything in the running app: start the app with a debug port, then the test suite.
 
 ```bash
 open -a "KAYATO Stereo System" --args --remote-debugging-port=9333 --remote-debugging-address=127.0.0.1
@@ -71,62 +78,63 @@ open -a "KAYATO Stereo System" --args --remote-debugging-port=9333 --remote-debu
 node tests/run.mjs
 ```
 
-`run.mjs` prüft zuerst die Syntax aller Skripte, führt `server.test.mjs` aus und dann jede `tests/*.test.js` in der Seite.
-Die Tests stellen Lautstärke, Listen und Einstellungen danach wieder her. Optionen: `node tests/run.mjs lt` (nur Tests mit
-„lt“ im Namen), `--spotify` (auch Tests, die kurz Spotify abspielen), `--port 9222`.
+`run.mjs` first checks the syntax of all scripts, runs `server.test.mjs` and then every `tests/*.test.js` in the page.
+The tests restore volume, lists and settings afterwards. Options: `node tests/run.mjs lt` (only tests with “lt” in their
+name), `--spotify` (also tests that briefly play Spotify), `--port 9222`.
 
-Ein neuer Test ist eine Datei `tests/<name>.test.js` mit `async T => { … }` und `T.check`, `T.near`, `T.w`, `T.skip`;
-`// tags: spotify` macht ihn optional.
+A new test is a file `tests/<name>.test.js` with `async T => { … }` and `T.check`, `T.near`, `T.w`, `T.skip`;
+`// tags: spotify` makes it optional. Compare visible texts with `_t('…')`, not with a fixed string, so the test passes
+in both languages; run the suite once with each language (⚙ → Language). Tests of the PL-333 need the turntable shown.
 
-Abnahme nach einem Build: Prüfschritte P-1 bis P-6 in [requirements.md](requirements.md#5-abnahme-prüfschritte).
+Acceptance after a build: test steps P-1 to P-6 in [requirements.md](requirements.md#5-acceptance-test-steps).
 
-## Bilder für die Doku
+## Pictures for the docs
 
-Die Bildschirmfotos in `docs/images/` (WebP) zeigen die Oberfläche mit einer erfundenen Testplatte und ohne
-angemeldete Konten, damit keine persönlichen Daten und keine fremden Cover in der Doku landen. Aufgenommen werden
-sie nicht in der laufenden App, sondern in einem eigenen Chrome ohne Fenster, der die Oberfläche von einem lokalen
-Testserver lädt (`python3 -m http.server 8799 --bind 127.0.0.1` im Projektordner, Chrome mit
-`--headless=new --remote-debugging-port=9444 --user-data-dir=<leerer Ordner>`). Über das DevTools-Protokoll werden
-Geräte eingeblendet, die Testplatte aufgelegt und Ausschnitte mit `Page.captureScreenshot` gespeichert, danach mit
-`cwebp -q 82` verkleinert. Die Wiedergabe in der App läuft dabei ungestört weiter.
+The screenshots in `docs/images/` (WebP) show the page with an invented test record and without signed-in accounts,
+so that no personal data and no third-party covers end up in the docs. They are not taken in the running app but in a
+Chrome of its own without a window that loads the page from a local test server
+(`python3 -m http.server 8799 --bind 127.0.0.1` in the project folder, Chrome with
+`--headless=new --remote-debugging-port=9444 --user-data-dir=<empty folder>`). Via the DevTools Protocol, units are
+shown, the test record is put on and sections are saved with `Page.captureScreenshot`, then made smaller with
+`cwebp -q 82`. Playback in the app carries on undisturbed.
 
-## Veröffentlichen (Release)
+## Releasing
 
-1. Version in `desktop/package.json` erhöhen (SemVer: Hauptversion bei Umbauten, Neben- bei Funktionen, Patch bei
-   Fehlern), dann `npm install --package-lock-only` in `desktop/`.
-2. `CHANGELOG.md` und [status.md](status.md) ergänzen.
-3. `npm run dist:install`, Tests und Prüfschritte durchlaufen.
-4. Disk-Image ad hoc signiert bauen (ohne persönliches Zertifikat):
+1. Raise the version in `desktop/package.json` (SemVer: major for rebuilds, minor for features, patch for bugs), then
+   `npm install --package-lock-only` in `desktop/`.
+2. Add to `CHANGELOG.md` and [status.md](status.md).
+3. `npm run dist:install`, run the tests and test steps.
+4. Build the disk image signed ad hoc (without a personal certificate):
 
    ```bash
    cd desktop && npm run dist:release
    ```
 
-5. Commit, Tag `vX.Y.Z`, Push, dann ein GitHub-Release mit dem Disk-Image und den Notizen aus dem CHANGELOG:
+5. Commit, tag `vX.Y.Z`, push, then a GitHub release with the disk image and the notes from the CHANGELOG:
 
    ```bash
-   cp "desktop/dist/KAYATO Stereo System-X.Y.Z.dmg" KAYATO-Stereo-System-X.Y.Z.dmg   # GitHub ersetzt Leerzeichen sonst durch Punkte
-   gh release create vX.Y.Z KAYATO-Stereo-System-X.Y.Z.dmg --title "KAYATO Stereo System X.Y.Z" --notes-file <notizen>
+   cp "desktop/dist/KAYATO Stereo System-X.Y.Z.dmg" KAYATO-Stereo-System-X.Y.Z.dmg   # otherwise GitHub replaces the spaces with dots
+   gh release create vX.Y.Z KAYATO-Stereo-System-X.Y.Z.dmg --title "KAYATO Stereo System X.Y.Z" --notes-file <notes>
    ```
 
-Es gibt keine Verteilung über den App Store und keine Notarisierung ([ADR-0004](adr/0004-signatur.md)).
+There is no distribution through the App Store and no notarisation ([ADR-0004](adr/0004-signing.md)).
 
-## Electron aktualisieren
+## Updating Electron
 
-Electron bringt Chromium mit; Sicherheitsupdates kommen nur mit neuen Electron-Versionen.
+Electron brings Chromium; security updates only come with new Electron versions.
 
 ```bash
 cd desktop && npm install --save-exact -D electron@45 && npm run dist:install
 ```
 
-Danach die Tests laufen lassen. Ein Sprung der Hauptversion (z. B. 46) braucht einen Blick in die Breaking Changes
-von Electron, vor allem zu Fenstern, `desktopCapturer` und `setDisplayMediaRequestHandler`.
+Run the tests afterwards. A jump of the major version (e.g. 46) needs a look at Electron's breaking changes, above all
+for windows, `desktopCapturer` and `setDisplayMediaRequestHandler`.
 
-## Daten zurücksetzen
+## Resetting data
 
-| Was | Wo |
+| What | Where |
 |---|---|
-| Einstellungen, Listen, eigene Dateien | `~/Library/Application Support/KAYATO Stereo System` |
-| Spotify-Client-ID und Anmeldung | `~/.kayato-stereo-system/spotify.json` |
-| Aufnahmen | `~/Music/KAYATO Aufnahmen` |
-| macOS-Freigaben | [permissions.md](permissions.md#freigaben-zurücknehmen) |
+| Settings, lists, your own files | `~/Library/Application Support/KAYATO Stereo System` |
+| Spotify client ID and sign-in | `~/.kayato-stereo-system/spotify.json` |
+| Recordings | `~/Music/KAYATO Aufnahmen` |
+| macOS permissions | [permissions.md](permissions.md#taking-permissions-back) |

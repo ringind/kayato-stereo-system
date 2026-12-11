@@ -3,15 +3,15 @@ name: kayato-run
 description: Build, install, start, test and inspect the "KAYATO Stereo System" macOS app (kayato-stereo-system). Use whenever a change in kayato-stereo-system has to be seen or tested in the real app: rebuilding /Applications/KAYATO Stereo System.app, starting it with the debug port, running tests/run.mjs, evaluating JS in the running page, taking screenshots of a unit, measuring CPU, or making the .dmg.
 ---
 
-# App bauen, starten, testen, ansehen
+# Building, starting, testing, inspecting the app
 
-Alle Befehle aus dem Repo-Wurzelordner `kayato-stereo-system/`. Skripte dieses Skills: `.claude/skills/kayato-run/scripts/`.
+All commands from the repo root `kayato-stereo-system/`. Scripts of this skill: `.claude/skills/kayato-run/scripts/`.
 
-## Vorher Bescheid sagen
+## Say so first
 
-Beenden, Neubauen und Neustarten unterbrechen die Wiedergabe. **Das dem Nutzer vorher sagen** (AGENTS.md).
+Quitting, rebuilding and restarting interrupt playback. **Tell the maintainer beforehand** (AGENTS.md).
 
-## Neu bauen und installieren
+## Rebuild and install
 
 ```bash
 osascript -e 'quit app "KAYATO Stereo System"'; sleep 3
@@ -20,37 +20,42 @@ open -a "/Applications/KAYATO Stereo System.app" --args --remote-debugging-port=
 sleep 10
 ```
 
-- `node build.mjs` baut nur nach `desktop/dist/`, `--install` kopiert nach `/Applications`, `--dmg` erzeugt zusätzlich `dist/KAYATO Stereo System-<Version>.dmg`.
-- Der Build signiert mit dem „Apple Development“-Zertifikat aus dem Schlüsselbund. Keine Passwörter eingeben, keine macOS-Dialoge bestätigen.
-- `ENOTEMPTY` beim Löschen von `dist`: einfach noch einmal bauen.
-- Läuft die App schon ohne Debug-Port, zuerst beenden; ein zweites `open` ändert die Argumente nicht.
+- `node build.mjs` only builds into `desktop/dist/`, `--install` copies into `/Applications`, `--dmg` also creates `dist/KAYATO Stereo System-<version>.dmg`.
+- The build signs with the “Apple Development” certificate from the keychain. Enter no passwords, confirm no macOS dialogs.
+- `ENOTEMPTY` when deleting `dist`: simply build again.
+- If the app is already running without the debug port, quit it first; a second `open` does not change the arguments. `--install` does not quit a running app: quit it before (e.g. `node .claude/skills/kayato-run/scripts/eval.mjs 'window.kayato.close()'`).
 
-## Testen
+## Testing
+
+Back up the app's localStorage before tests that may change state (the maintainer uses the app at the same time):
+`node .claude/skills/kayato-run/scripts/eval.mjs 'JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))' > <scratchpad>/ls-backup.json`
 
 ```bash
-node tests/server.test.mjs          # lokaler Dienst, ohne App
-node tests/run.mjs                  # alles, in der laufenden App (Port 9333)
-node tests/run.mjs persist          # nur Dateien, deren Name "persist" enthält
-node tests/run.mjs --spotify        # auch die Spotify-Tests (spielen hörbar)
+node tests/server.test.mjs          # local service, without the app
+node tests/run.mjs                  # everything, in the running app (port 9333)
+node tests/run.mjs persist          # only files whose name contains "persist"
+node tests/run.mjs --spotify        # the Spotify tests too (they play audibly)
 ```
 
-- `amp-level` schlägt direkt nach dem App-Start manchmal fehl: einmal wiederholen.
-- Neue In-Page-Tests: `tests/<name>.test.js`, Form `async T => { T.check(name, bool, got); T.near(name, got, want, tol); T.skip(why); await T.w(ms); }`.
-  Tests, die den Zustand ändern, stellen ihn in `finally` wieder her (der Nutzer nutzt die App gleichzeitig).
+- Run the suite in both languages: `eval.mjs 'I18n.set("en")'`, run, `eval.mjs 'I18n.set("de")'`, run, then back to the previous `I18n.pref()` (usually `"auto"`).
+- `amp-level` sometimes fails right after the app starts: repeat once.
+- Tests of the PL-333 (`tt-*`) need the turntable shown; if it is hidden in the maintainer's arrangement, show it briefly (`document.querySelector('#tt').hidden = false`) and hide it again afterwards.
+- New in-page tests: `tests/<name>.test.js`, form `async T => { T.check(name, bool, got); T.near(name, got, want, tol); T.skip(why); await T.w(ms); }`.
+  Tests that change state restore it in `finally`. Compare visible texts with `_t('…')`.
 
-## In die laufende App schauen
+## Looking into the running app
 
 ```bash
 node .claude/skills/kayato-run/scripts/eval.mjs "({ amp: Amp.st, lt: LT.st.power })"
-node .claude/skills/kayato-run/scripts/shot.mjs <scratchpad>/amp.png "#amp" 0.6   # Gerät; ohne Selektor: ganzes Fenster
-.claude/skills/kayato-run/scripts/cpu.sh                                           # CPU je Prozess über 20 s
+node .claude/skills/kayato-run/scripts/shot.mjs <scratchpad>/amp.png "#amp" 0.6   # a unit; without a selector: the whole window
+.claude/skills/kayato-run/scripts/cpu.sh                                           # CPU per process over 20 s
 ```
 
-- Geräte-IDs: `#amp #eq #tuner #cd #deck #tt #lt #np`; ausgeblendete Geräte haben Breite 0 (Skript meldet das).
-- Globale Objekte im Fenster: `Amp EQ Tuner CD Deck TT LT NP Mac MacOut SP YTW Media store Prof A`.
-- Bilder in den Scratchpad legen, nicht ins Repo, und mit dem Read-Werkzeug ansehen.
-- Die Oberfläche ist für den Nutzer live: nichts abspielen, löschen oder umstellen, ohne es danach zurückzusetzen.
+- Unit IDs: `#amp #eq #tuner #cd #deck #tt #lt #np #zs`; hidden units have width 0 (the script reports this).
+- Global objects in the window: `Amp EQ Tuner CD Deck TT LT NP Mac MacOut SP YTW Media store Prof A I18n _t`.
+- Put pictures into the scratchpad, not into the repo, and look at them with the Read tool.
+- The page is live for the maintainer: play, delete or change nothing without resetting it afterwards.
 
-## Daten der App
+## The app's data
 
-`~/Library/Application Support/KAYATO Stereo System/` (localStorage mit Schlüsseln `kayato.*`, IndexedDB `kayato-media` für eigene Dateien). Spotify-Anmeldung: `~/.kayato-stereo-system/spotify.json`. Aufnahmen: `~/Music/KAYATO Aufnahmen`. Nichts davon ins Repo oder in Ausgaben kopieren.
+`~/Library/Application Support/KAYATO Stereo System/` (localStorage with keys `kayato.*`, IndexedDB `kayato-media` for your own files). Spotify sign-in: `~/.kayato-stereo-system/spotify.json`. Recordings: `~/Music/KAYATO Aufnahmen`. Copy none of this into the repo or into output.

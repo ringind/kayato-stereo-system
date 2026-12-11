@@ -1,37 +1,37 @@
-# Fremdkomponenten und Lizenzen
+# Third-party components and licences
 
-Der eigene Code steht unter der [MIT-Lizenz](LICENSE). Diese Liste hält fest, welche Fremdkomponenten die App enthält und unter welcher Lizenz.
+The project's own code is under the [MIT License](LICENSE). This list records which third-party components the app contains and under which licence.
 
-## In der App enthalten
+## Contained in the app
 
-| Komponente | Version | Lizenz | Wofür |
+| Component | Version | Licence | What for |
 |---|---|---|---|
-| Electron (mit Chromium und Node.js) | 45.6.1 | MIT; Chromium und Node unter ihren eigenen Lizenzen (BSD-3-Clause u. a., Liste in `KAYATO Stereo System.app/Contents/Resources/Licenses/LICENSES.chromium.html`) | App-Laufzeit |
-| @breezystack/lamejs (Fork von lamejs, Portierung von LAME) | 1.2.7 | LGPL-3.0 (unverändert und als Quelltext in der App enthalten, austauschbar unter `Contents/Resources/app.asar.unpacked/node_modules/@breezystack/lamejs`; Quelle: <https://github.com/shijinyu/lamejs>) | MP3-Kodierung der Aufnahmen |
-| Schriften: Archivo Black, Archivo Narrow, Caveat, Cormorant Garamond, Marcellus, Michroma, Pinyon Script, Russo One, Share Tech Mono | Google Fonts, Stand 2026-12 | SIL Open Font License 1.1 (`fonts/OFL.txt`) | Front-Beschriftungen |
+| Electron (with Chromium and Node.js) | 45.6.1 | MIT; Chromium and Node under their own licences (BSD-3-Clause and others, list in `KAYATO Stereo System.app/Contents/Resources/Licenses/LICENSES.chromium.html`) | app runtime |
+| @breezystack/lamejs (fork of lamejs, a port of LAME) | 1.2.7 | LGPL-3.0 (unchanged and contained as source in the app, replaceable under `Contents/Resources/app.asar.unpacked/node_modules/@breezystack/lamejs`; source: <https://github.com/shijinyu/lamejs>) | MP3 encoding of the recordings |
+| Fonts: Archivo Black, Archivo Narrow, Caveat, Cormorant Garamond, Marcellus, Michroma, Pinyon Script, Russo One, Share Tech Mono | Google Fonts, as of 2026-12 | SIL Open Font License 1.1 (`fonts/OFL.txt`) | front lettering |
 
-## Nur zum Bauen
+## Only for building
 
-| Komponente | Lizenz |
+| Component | Licence |
 |---|---|
 | @electron/packager | BSD-2-Clause |
 | @electron/osx-sign | BSD-2-Clause |
 | @electron/fuses | MIT |
 
-## Dienste Dritter (nicht enthalten, zur Laufzeit angesprochen)
+## Third-party services (not contained, contacted at run time)
 
-| Dienst | Bedingungen |
+| Service | Terms |
 |---|---|
-| Spotify Web API und Web Playback SDK | Spotify Developer Terms; eigene Client-ID des Nutzers |
-| YouTube IFrame Player, oEmbed, Data API v3 | YouTube API Services Terms of Service und Developer Policies; Data API nur mit eigenem Schlüssel |
-| TuneIn (opml.radiotime.com) | inoffizielle Schnittstelle |
+| Spotify Web API and Web Playback SDK | Spotify Developer Terms; the user's own client ID |
+| YouTube IFrame Player, oEmbed, Data API v3 | YouTube API Services Terms of Service and Developer Policies; Data API only with your own key |
+| TuneIn (opml.radiotime.com) | unofficial interface |
 
-## Marken
+## Trademarks
 
-Der Name KAYATO und das Standardlogo (`assets/kayato-logo.png`, daraus `assets/kayato-badge.webp` und `assets/kayato-icon.webp`)
-sind für dieses Projekt erfunden und stehen mit dem übrigen Projekt unter der MIT-Lizenz. Ein eigenes Logo legt man in der
-App fest (⚙ Einstellungen → Gerätelogo); es bleibt auf dem eigenen Mac.
+The name KAYATO and the standard logo (`assets/kayato-logo.png`, from it `assets/kayato-badge.webp` and `assets/kayato-icon.webp`)
+were invented for this project and are under the MIT License with the rest of the project. Your own logo is set in the
+app (⚙ Settings → Unit logo); it stays on your own Mac.
 
-Pioneer und Logitech sind Marken ihrer Inhaber. Sie werden nur genannt, um zu beschreiben, welche Geräte die optionale
-IR-Steuerung bedienen kann; das Projekt steht in keiner Verbindung zu diesen Unternehmen. Spotify, YouTube, TuneIn und
-Home Assistant sind Marken ihrer Inhaber.
+Pioneer and Logitech are trademarks of their owners. They are named only to describe which devices the optional IR
+control can operate; the project is not affiliated with these companies. Spotify, YouTube, TuneIn and Home Assistant
+are trademarks of their owners.

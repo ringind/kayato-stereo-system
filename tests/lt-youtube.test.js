@@ -18,7 +18,7 @@ async T => {
     YTW.id = v.yt; LT.playing = true; YTW.state = 1; LT.ytInfo();
     T.check('Titel und Länge vom Player übernommen', LT.track().dur === 120 && LT.track().title === 'Testvideo lang' && YTW.favs.find(f => f.yt === v.yt).dur === 120, LT.track());
     LT.setPitch(2, 0);
-    T.check('KEY bei YouTube gesperrt', LT.semi === 0 && /NICHT MÖGLICH/.test($('#ltKey').textContent), $('#ltKey').textContent);
+    T.check('KEY bei YouTube gesperrt', LT.semi === 0 && /NOT WITH YOUTUBE/.test($('#ltKey').textContent), $('#ltKey').textContent);
     t = 10; YTW.mark(10); LT.cueIn(); t = 12; YTW.mark(12); LT.cueOut();
     T.check('CUE OUT springt zum IN', t === 10 && LT.st.loop, [t, LT.st.a, LT.st.b]);
     LT.jumpUntil = 0; t = 11.99; YTW.mark(11.99); YTW.hold = 0; LT.frame();

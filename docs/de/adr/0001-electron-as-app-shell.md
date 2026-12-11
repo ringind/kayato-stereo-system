@@ -20,5 +20,5 @@ Electron. Die App bringt alles mit, was sie zur Laufzeit braucht, und lädt nich
 - Die Größe (~250 MB) ist für eine Desktop-App vertretbar.
 
 ## Folgen
-- Electron-Sicherheitsregeln gelten (siehe [ADR-0005](0005-paketierung-und-fuses.md)).
+- Electron-Sicherheitsregeln gelten (siehe [ADR-0005](0005-packaging-and-fuses.md)).
 - Electron muss regelmäßig aktualisiert werden (Sicherheitsupdates von Chromium): `npm update electron` in `desktop/`, neu bauen.

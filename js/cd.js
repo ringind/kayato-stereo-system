@@ -99,9 +99,9 @@ const CD = {
     if (!this.disc || !this.toc || this.open) { this.flash(this.open ? 'OPEN' : 'NO DISC'); return; }
     const cur = this.mode === 'stop' ? 0 : this.mode === 'gap' ? this.gapNext : this.track;
     const items = this.disc.tracks.map((t, i) => ({ label: (i + 1 === cur ? '▶ ' : '') + (i + 1) + '. ' + npText(t),
-      sub: fmtTime(t.dur || (t.buf && t.buf.duration) || 0) + (this.pgm.length && !this.pgm.includes(i + 1) ? ' · nicht im Programm' : ''),
+      sub: fmtTime(t.dur || (t.buf && t.buf.duration) || 0) + (this.pgm.length && !this.pgm.includes(i + 1) ? _t(' · not in the programme') : ''),
       action: () => this.number(i + 1) }));
-    listMenu($('#cdList'), (this.disc.title || 'CD') + ' · ' + this.disc.tracks.length + ' Titel', items, cur ? cur - 1 : null);
+    listMenu($('#cdList'), (this.disc.title || 'CD') + ' · ' + _t.n(this.disc.tracks.length, '{n} track', '{n} tracks'), items, cur ? cur - 1 : null);
   },
   digits() { return this.disc && this.disc.tracks.length > 99 ? 3 : 2; },
   number(d) {
@@ -180,10 +180,10 @@ const CD = {
     const r = Media.load('cd'); if (!r) return;
     if (r.kind === 'none') this.disc = null;
     else if (r.kind === 'sp') this.disc = this.spDisc(r);
-    else if (r.kind === 'files') { this.disc = null; Media.files(r.files).then(t => { if (t.length && !this.disc) { this.disc = { title: r.title, tracks: t }; this.ui(); } }); }
+    else if (r.kind === 'files') { this.disc = null; Media.files(r.files).then(t => { if (t.length && !this.disc) { this.disc = { title: r.title === 'Eigene CD' ? 'MY CD' : r.title, tracks: t, own: true }; this.ui(); } }); }
   },
   // the disc goes in the open tray, and onto the list "Zuletzt gewählt"
-  fileDisc(t) { this.disc = { title: 'Eigene CD', tracks: t }; this.keep({ kind: 'files', title: 'Eigene CD', files: t }); Recent.add('cd', Recent.files(t)); this.anim(); },
+  fileDisc(t) { this.disc = { title: 'MY CD', tracks: t, own: true }; this.keep({ kind: 'files', title: 'MY CD', files: t }); Recent.add('cd', Recent.files(t)); this.anim(); },
   spotifyDisc(a) { const r = { kind: 'sp', title: a.name, tracks: a.tracks.map(({ title, dur, uri }) => ({ title, dur, uri })) }; this.disc = this.spDisc(r); this.keep(r); Recent.add('cd', Recent.sp(a)); this.anim(); this.flash('SPOTIFY', 1500); },
   async again(e) { // an earlier choice: the same files, or the Spotify source fresh
     if (!this.open) return;
@@ -196,12 +196,12 @@ const CD = {
   trayMenu() {
     if (!this.power) return;
     if (!this.open) { this.toggleOpen(); return; }
-    menu($('#cdTray'), 'CD-Lade', [
+    menu($('#cdTray'), _t('CD tray'), [
       ...Recent.rows('cd', e => this.again(e)),
-      { label: 'Eigene Audiodateien als CD…', sub: 'MP3, WAV, OGG … (mehrere wählbar)', action: async () => { const f = await pickFiles(true); if (!f.length) return; this.flash('LOAD', 60000); const t = await decodeFiles(f); this.msg = null; if (t.length) this.fileDisc(t); this.ui(); } },
-      { label: 'Spotify als CD…', sub: 'Album, Playlist oder Titel · auch lange Playlists', action: () => SP.menu($('#cdTray'), 'Spotify-CD', a => this.spotifyDisc(a)) },
-      this.disc && { label: 'CD herausnehmen', action: () => { this.disc = null; this.keep({ kind: 'none' }); this.anim(); } },
-      { label: 'Lade schließen', action: () => this.close() }
+      { label: _t('Own audio files as a CD…'), sub: _t('MP3, WAV, OGG … (several at once)'), action: async () => { const f = await pickFiles(true); if (!f.length) return; this.flash('LOAD', 60000); const t = await decodeFiles(f); this.msg = null; if (t.length) this.fileDisc(t); this.ui(); } },
+      { label: _t('Spotify as a CD…'), sub: _t('Album, playlist or track · long playlists too'), action: () => SP.menu($('#cdTray'), _t('Spotify CD'), a => this.spotifyDisc(a)) },
+      this.disc && { label: _t('Take out the CD'), action: () => { this.disc = null; this.keep({ kind: 'none' }); this.anim(); } },
+      { label: _t('Close the tray'), action: () => this.close() }
     ]);
   },
   // EDIT (COMPU / AUTO): split the disc over both sides of the tape in the deck, no title cut off at a side's end
@@ -250,23 +250,23 @@ const CD = {
   IR: { play: 'play', pause: 'pause', stop: 'stop', prev: 'prev', next: 'next', random: 'random', program: 'pgm', check: 'pgm_call', clear: 'clr' },
   irSet(on) {
     const c = this.cfg; c.ir = !!on; this.save();
-    if (c.ir) { this.stop(); this.irMode = 'stop'; this.irTr = ''; if (!HA.ready) this.flash('HA FEHLT', 2500); else this.flash('IR', 900); }
+    if (c.ir) { this.stop(); this.irMode = 'stop'; this.irTr = ''; if (!HA.ready) this.flash('NO HA', 2500); else this.flash('IR', 900); }
     this.ui();
   },
   // true: the key was meant for the real player (sent, or not on its remote)
   ir(k) {
     if (!this.cfg.ir) return false;
     const cmd = this.IR[k];
-    if (!cmd) { this.flash('NUR AM GERÄT', 1500); return true; }
+    if (!cmd) { this.flash('ON UNIT ONLY', 1500); return true; }
     if (k === 'play' || k === 'pause' || k === 'stop') this.irMode = k;
-    HA.send('pd7700', cmd).then(ok => { if (!ok) this.flash('IR FEHLER', 2000); });
+    HA.send('pd7700', cmd).then(ok => { if (!ok) this.flash('IR ERROR', 2000); });
     this.flash(k.toUpperCase().slice(0, 7), 700); return true;
   },
   // a track number as the CU-AP023 keys it: 1–10 direct (10 = 10/0), above that >10 then tens and units (0 = 10/0)
   irDigits(n) { const d = x => x ? 'num_' + x : 'num_10_0'; return n <= 10 ? [n === 10 ? 'num_10_0' : 'num_' + n] : ['num_gt10', d(Math.floor(n / 10) % 10), d(n % 10)]; },
   irNum(n) {
     if (!this.cfg.ir) return false;
-    this.irDigits(n).forEach(c => HA.send('pd7700', c).then(ok => { if (!ok) this.flash('IR FEHLER', 2000); }));
+    this.irDigits(n).forEach(c => HA.send('pd7700', c).then(ok => { if (!ok) this.flash('IR ERROR', 2000); }));
     this.irTr = String(n).padStart(2, ' '); this.irMode = 'play'; this.flash('TRACK', 700); return true;
   },
   flash(t, ms = 1200, n) { this.msg = t; this.msgN = n; clearTimeout(this.mT); this.mT = setTimeout(() => { this.msg = null; this.ui(); }, ms); this.ui(); },
@@ -282,7 +282,7 @@ const CD = {
       led('#cdViPlay', this.irMode === 'play'); led('#cdViPause', this.irMode === 'pause');
       for (const id of ['#cdViRep', '#cdViRep1', '#cdViRnd', '#cdViPgm', '#cdViScan', '#cdViSync', '#cdViSpace', '#cdViIdx', '#cdViTotal', '#cdViRemain', '#cdViEach']) led(id, false);
       this.calEls.forEach(e => e.classList.remove('on')); led(this.calOver, false);
-      nowLine('#cdNow', 'PIONEER PD-7700 · INFRAROT' + (HA.err ? ' · ' + HA.err : ''));
+      nowLine('#cdNow', 'PIONEER PD-7700 · INFRARED' + (HA.err ? ' · ' + HA.err : ''));
       return;
     }
     if (!this.power) return;
@@ -317,7 +317,7 @@ const CD = {
     led(this.calOver, this.toc && n > 20);
     nowLine('#cdNow', this.now());
   },
-  ytText() { const t = this.tr; if (!this.power || !this.disc || this.open) return ''; return t && this.mode !== 'stop' && this.mode !== 'toc' ? npText(t) : this.disc.title === 'Eigene CD' ? '' : this.disc.title || ''; }, // YT SEARCH
+  ytText() { const t = this.tr; if (!this.power || !this.disc || this.open) return ''; return t && this.mode !== 'stop' && this.mode !== 'toc' ? npText(t) : this.disc.own ? '' : this.disc.title || ''; }, // YT SEARCH
   // what the display's text line shows: the running title (title – artist), else the disc's title
   now() {
     if (!this.disc || this.open || !this.toc || this.msg) return '';
@@ -344,15 +344,15 @@ const CD = {
     // key grid
     // key field as on the PD-7700: 1–10 and 11–20 direct, then PROGRAM DELETE CHECK CLEAR >20; LIST, REPEAT, TIME on the right
     const keys = [
-      ...Array.from({ length: 20 }, (_, i) => [String(i + 1), () => this.irNum(i + 1) || this.number(i + 1), 'Titel ' + (i + 1)]),
-      ['PROGRAM', () => { if (this.ir('program')) return; if (!this.power || !this.toc || this.mode !== 'stop') return; this.edit = null; this.pgmEdit = !this.pgmEdit; this.ui(); }, 'Programmierung (im Stopp)'],
-      ['DELETE', () => { if (this.ir('delete')) return; if (this.pgm.length) { this.pgm.pop(); this.flash('P-' + String(this.pgm.length).padStart(2, '0'), 900); } }, 'Letzten Programmschritt löschen'],
-      ['CHECK', () => { if (this.ir('check')) return; if (!this.pgm.length) return; this.chk = ((this.chk || 0) % this.pgm.length) + 1; this.flash('P-' + String(this.chk).padStart(2, '0'), 1200, this.pgm[this.chk - 1]); }, 'Programm prüfen'],
-      ['CLEAR', () => { if (this.ir('clear')) return; if (this.pgm.length && this.mode === 'stop') { this.pgm = []; this.pgmEdit = false; this.edit = null; this.flash('CLEAR', 800); } }, 'Ganzes Programm löschen (im Stopp)'],
-      ['>20', () => { if (this.ir('>20')) return; if (this.power && this.toc) { this.ent = []; this.ui(); } }, '>20: Titel über 20 – erst >20, dann Zehner- und Einerziffer (>20, 2, 3 = Titel 23; 10 zählt als 0). Bei mehr als 99 Titeln drei Ziffern (>20, 6, 1, 2 = Titel 612)'],
-      ['RESERVE', () => this.ir('reserve') || this.reserveKey(), 'RESERVE: was beim Einschalten passiert (z. B. per Zeitschaltuhr): OFF · OPEN (Lade öffnet) · ALL (alle Titel) · SINGLE (ein Titel wiederholt) · RND (Zufall) · SCAN (Hi-Lite Scan)'],
-      ['REPEAT', () => { if (this.ir('repeat')) return; c.repeat = (c.repeat + 1) % 3; this.save(); this.ui(); }, 'Wiederholen: alle · ein Titel · aus'],
-      ['TIME', () => { if (this.ir('time')) return; c.timeMode = (c.timeMode + 1) % 3; this.save(); this.ui(); }, 'Zeitanzeige: gespielt · Rest Titel · Rest gesamt (lang drücken: DIMMER)']
+      ...Array.from({ length: 20 }, (_, i) => [String(i + 1), () => this.irNum(i + 1) || this.number(i + 1), _t('Track {n}', { n: i + 1 })]),
+      ['PROGRAM', () => { if (this.ir('program')) return; if (!this.power || !this.toc || this.mode !== 'stop') return; this.edit = null; this.pgmEdit = !this.pgmEdit; this.ui(); }, _t('Programming (when stopped)')],
+      ['DELETE', () => { if (this.ir('delete')) return; if (this.pgm.length) { this.pgm.pop(); this.flash('P-' + String(this.pgm.length).padStart(2, '0'), 900); } }, _t('Delete the last programme step')],
+      ['CHECK', () => { if (this.ir('check')) return; if (!this.pgm.length) return; this.chk = ((this.chk || 0) % this.pgm.length) + 1; this.flash('P-' + String(this.chk).padStart(2, '0'), 1200, this.pgm[this.chk - 1]); }, _t('Check the programme')],
+      ['CLEAR', () => { if (this.ir('clear')) return; if (this.pgm.length && this.mode === 'stop') { this.pgm = []; this.pgmEdit = false; this.edit = null; this.flash('CLEAR', 800); } }, _t('Clear the whole programme (when stopped)')],
+      ['>20', () => { if (this.ir('>20')) return; if (this.power && this.toc) { this.ent = []; this.ui(); } }, _t('>20: tracks above 20 – first >20, then the tens and the units digit (>20, 2, 3 = track 23; 10 counts as 0). With more than 99 tracks three digits (>20, 6, 1, 2 = track 612)')],
+      ['RESERVE', () => this.ir('reserve') || this.reserveKey(), _t('RESERVE: what happens at power-on (e.g. from a timer): OFF · OPEN (tray opens) · ALL (all tracks) · SINGLE (one track repeated) · RND (random) · SCAN (Hi-Lite Scan)')],
+      ['REPEAT', () => { if (this.ir('repeat')) return; c.repeat = (c.repeat + 1) % 3; this.save(); this.ui(); }, _t('Repeat: all · one track · off')],
+      ['TIME', () => { if (this.ir('time')) return; c.timeMode = (c.timeMode + 1) % 3; this.save(); this.ui(); }, _t('Time display: elapsed · track remaining · total remaining (hold: DIMMER)')]
     ];
     const box = $('#cdKeys');
     keys.forEach(([lab, fn, tip], i) => {

@@ -1,20 +1,20 @@
-# ADR-0006: YouTube nur über den offiziellen IFrame-Player
+# ADR-0006: YouTube only through the official IFrame player
 
-Status: angenommen · 2026-12-08
+Status: accepted · 2026-12-08
 
-## Kontext
-Der PDL-50 soll YouTube-Videos mit Cue, A-B-Loop und Tempo abspielen. Gewünscht war auch eine Tonhöhenänderung
-und der Weg über Verstärker und Equalizer.
+## Context
+The PDL-50 should play YouTube videos with cue, A-B loop and tempo. Pitch shifting and the path through amplifier and
+equalizer were wanted as well.
 
-## Entscheidung
-Nur der offizielle YouTube IFrame Player in einem eigenen Fenster (`yt.html`). Steuerung über dessen API
-(Wiedergabe, Sprung, `setPlaybackRate`, `setVolume`). Kein Abgreifen, Trennen oder Verändern des Tons,
-kein Herunterladen. Titel über oEmbed, Suche nur mit eigenem Schlüssel für die YouTube Data API.
+## Decision
+Only the official YouTube IFrame Player in a window of its own (`yt.html`). Control through its API
+(playback, seeking, `setPlaybackRate`, `setVolume`). No capturing, separating or changing of the sound,
+no downloading. Titles via oEmbed, search only with your own key for the YouTube Data API.
 
-## Begründung
-Die YouTube API Services Terms und Developer Policies untersagen, den Ton vom Bild zu trennen oder zu verändern,
-und das Herunterladen von Inhalten.
+## Reasons
+The YouTube API Services Terms and Developer Policies forbid separating the sound from the picture or changing it,
+and downloading content.
 
-## Folgen
-- KEY/FINE sind bei YouTube gesperrt; der Ton läuft nicht über die Anlage.
-- Der Core-Audio-Tap (`kayato-tap`) schließt den eigenen Prozessbaum aus, also auch das Videofenster.
+## Consequences
+- KEY/FINE are disabled with YouTube; the sound does not run through the stack.
+- The Core Audio tap (`kayato-tap`) excludes the app's own process tree, so the video window too.

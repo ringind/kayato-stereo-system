@@ -29,7 +29,7 @@ async T => {
     Aux.setVis(false); EQ.feed(); await T.w(200);
     T.check('Spielen: Ton wieder zum Verstärker, Anzeige vom eigenen Signal', Aux.playG.gain.value > .99 && EQ.auxG.gain.value < .01 && EQ.src() === EQ.main, Aux.playG.gain.value);
     EQ.st.power = eqPow; Aux.choose(null);
-    T.check('Kanalnamen', Aux.chLabel(3, 4) === 'Kanäle 3/4' && Aux.chLabel(2, 2) === 'Kanal 2 (mono)');
+    T.check('Kanalnamen', Aux.chLabel(3, 4) === _t('Channels {a}/{b}', { a: 3, b: 4 }) && Aux.chLabel(2, 2) === _t('Channel {a} (mono)', { a: 2 }));
   } finally {
     Aux.running = keep.running; // the stand-in never touched the real input: it is still as it was
     Object.assign(Aux, { io: keep.io, errT: keep.errT, key: keep.key }); Object.assign(Aux.st, JSON.parse(keep.st)); Aux.save(); Aux.mode();

@@ -1,33 +1,36 @@
-# Arbeitsstand
+# State of work
 
-Einstieg nach einer Pause: diese Datei, dann [AGENTS.md](../AGENTS.md). Bei jedem Commit nachziehen.
+Starting point after a break: this file, then [AGENTS.md](../AGENTS.md). Update with every commit.
+(This working file is kept in English only.)
 
-Stand: 2026-12-10
+As of: 2026-12-11
 
 ## Version
 
-- **0.5.0**, erste öffentliche Version (Tag `v0.5.0`, Release mit Disk-Image).
-- Was in jeder Version kam: [CHANGELOG.md](../CHANGELOG.md).
+- **0.5.0**, first public version (tag `v0.5.0`, release with disk image).
+- What came in each version: [CHANGELOG.md](../CHANGELOG.md).
 
-## In Arbeit
+## In progress
 
-- nichts
+- English as the main language of the repo and a bilingual app (English/German, FR-33, ADR-0009): implemented and
+  tested in both languages, committed locally; **not pushed yet** (push only after the maintainer's OK).
 
-## Offene Punkte
+## Open points
 
-- Die App ist nicht notarisiert. Andere Macs verlangen beim ersten Start „Dennoch öffnen“ (README, Installieren).
-  Notarisieren braucht ein kostenpflichtiges Apple-Entwicklerkonto ([ADR-0004](adr/0004-signatur.md)).
-- Nur Apple Silicon. Ein Build für Intel-Macs bräuchte die Swift-Hilfsprogramme zusätzlich für x86_64.
-- `tt-ceremony` hat im Browser zwei Umgebungsfehler (Mac-Tonabgriff fehlt, Klick außerhalb der Sicht); in der App prüfen.
-- Test `amp-level` schlägt direkt nach dem App-Start manchmal fehl; einmal wiederholen.
-- `deck-door-play` braucht eine andere Kassette als die Testkassette „Probe Mix 1991“ im CT-737.
+- The app is not notarised. Other Macs ask for “Open Anyway” on the first start (README, Installing).
+  Notarising needs a paid Apple developer account ([ADR-0004](adr/0004-signing.md)).
+- Apple silicon only. A build for Intel Macs would need the Swift helpers for x86_64 as well.
+- The `tt-*` tests need the PL-333 shown; in the maintainer's arrangement it is hidden (show it briefly for the test).
+- Test `amp-level` sometimes fails right after the app starts; repeat once.
+- `deck-door-play` needs a cassette other than the test cassette “Probe Mix 1991” in the CT-737.
+- The Home Assistant token may have to be entered again under ⚙ → IR control after the bundle ID change in 0.5.0.
 
-## Werkzeuge für KI-Assistenten
+## Tools for AI assistants
 
-Skills in `.claude/skills/` (Claude Code lädt sie automatisch; andere Assistenten lesen die `SKILL.md` direkt):
+Skills in `.claude/skills/` (Claude Code loads them automatically; other assistants read the `SKILL.md` directly):
 
-| Skill | Wofür |
+| Skill | What for |
 |---|---|
-| `kayato-run` | bauen, installieren, mit Debug-Port starten, Tests, JS in der App auswerten, Screenshots, CPU messen |
-| `kayato-change` | Ablauf einer Änderung (Anforderung → Code → Test → Anleitung → CHANGELOG → Version → Commit) und Code-Konventionen |
-| `kayato-design` | Gestaltungsregeln und Sichtprüfung, Grundlage [design-system.md](design-system.md) |
+| `kayato-run` | build, install, start with debug port, tests (both languages), evaluate JS in the app, screenshots, measure CPU |
+| `kayato-change` | course of a change (requirement → code → test → manual → CHANGELOG → version → commit) and code conventions |
+| `kayato-design` | design rules and visual checks, based on [design-system.md](design-system.md) |

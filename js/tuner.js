@@ -166,7 +166,7 @@ const Tuner = {
     const names = this.presetBtns.map((b, i) => this.presetName(i)), key = this.st.cls + '|' + names.join('|');
     if (key === this.labelKey) return;
     this.labelKey = key;
-    this.presetBtns.forEach((b, i) => { b.querySelector('.pl').textContent = names[i] || '–'; b.classList.toggle('stored', !!names[i]); /* a stored station: its name instead of the key number */ b.title = 'Stationstaste ' + 'ABC'[this.st.cls] + (i + 1) + (names[i] ? ': ' + names[i] : ' (leer)'); });
+    this.presetBtns.forEach((b, i) => { b.querySelector('.pl').textContent = names[i] || '–'; b.classList.toggle('stored', !!names[i]); /* a stored station: its name instead of the key number */ b.title = _t('Station key ') + 'ABC'[this.st.cls] + (i + 1) + (names[i] ? ': ' + names[i] : _t(' (empty)')); });
   },
   ui() {
     const s = this.st;
@@ -219,28 +219,28 @@ const Tuner = {
     const f = this.tiq || (this.tiq = Object.assign({ genre: null, country: null, q: '', res: null }, store.get('tunerFind', {}), { res: null }));
     const keep = () => store.set('tunerFind', { genre: f.genre, country: f.country, q: f.q });
     const anchor = $('#tuSearch');
-    const pick = (what, url, all) => searchMenu(anchor, what === 'genre' ? 'Genre wählen' : 'Land wählen', {
-      ownTitle: what === 'genre' ? (f.country ? 'Genres in ' + f.country.name : 'Genres') : 'Länder', placeholder: what === 'genre' ? 'Genre suchen' : 'Land suchen',
+    const pick = (what, url, all) => searchMenu(anchor, what === 'genre' ? _t('Choose a genre') : _t('Choose a country'), {
+      ownTitle: what === 'genre' ? (f.country ? _t('Genres in {c}', { c: f.country.name }) : 'Genres') : _t('Countries'), placeholder: what === 'genre' ? _t('Search for a genre') : _t('Search for a country'),
       top: [{ label: all, action: () => { f[what] = null; f.res = null; keep(); this.search(); } }],
       load: async () => (await (await fetch(url)).json()).map(o => ({ label: o.name, action: () => { f[what] = o; if (what === 'country') f.genre = null; f.res = null; keep(); this.search(); } }))
     });
-    popup(anchor, 'TuneIn-Sender suchen', m => {
+    popup(anchor, _t('Find TuneIn stations'), m => {
       m.classList.add('tifind');
       const opt = (label, val, fn) => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = '<span></span><b></b>'; b.firstChild.textContent = label; b.lastChild.textContent = val; b.addEventListener('click', fn); m.append(b); };
-      opt('Land', f.country ? f.country.name : 'alle', () => pick('country', '/api/ti/countries', 'Alle Länder'));
-      opt('Genre', f.genre ? f.genre.name : 'alle', () => pick('genre', '/api/ti/genres' + (f.country ? '?country=' + f.country.id : ''), 'Alle Genres'));
+      opt(_t('Country'), f.country ? f.country.name : _t('all'), () => pick('country', '/api/ti/countries', _t('All countries')));
+      opt('Genre', f.genre ? f.genre.name : _t('all'), () => pick('genre', '/api/ti/genres' + (f.country ? '?country=' + f.country.id : ''), _t('All genres')));
       const fm = document.createElement('form'); fm.className = 'srch';
-      const i = document.createElement('input'); i.type = 'search'; i.placeholder = 'Sendername (optional)'; i.value = f.q; i.spellcheck = false; i.setAttribute('aria-label', 'Sendername');
-      const go = document.createElement('button'); go.textContent = 'Suchen';
+      const i = document.createElement('input'); i.type = 'search'; i.placeholder = _t('Station name (optional)'); i.value = f.q; i.spellcheck = false; i.setAttribute('aria-label', _t('Station name'));
+      const go = document.createElement('button'); go.textContent = _t('Search');
       fm.append(i, go); m.append(fm);
       const box = document.createElement('div'); box.className = 'srch-list'; m.append(box);
       const head = txt => { const h = document.createElement('div'); h.className = 'srch-h'; h.textContent = txt; box.append(h); };
       const draw = () => {
         box.replaceChildren();
-        if (!f.res) { head(f.genre || f.country || f.q ? 'Suchen drücken' : 'Land, Genre oder Name wählen'); return; }
-        if (f.res === 'busy') { head('Sucht bei TuneIn …'); return; }
+        if (!f.res) { head(f.genre || f.country || f.q ? _t('Press Search') : _t('Choose a country, genre or name')); return; }
+        if (f.res === 'busy') { head(_t('Searching TuneIn …')); return; }
         if (f.res.err) { head('TuneIn: ' + f.res.err); return; }
-        head(f.res.length ? f.res.length + ' Sender · wählen, dann Stationstaste' : 'Keine Sender gefunden');
+        head(f.res.length ? _t('{n} stations · choose, then a station key', { n: f.res.length }) : _t('No stations found'));
         f.res.forEach(x => {
           const b = document.createElement('button'); b.textContent = x.name;
           const sub = [x.sub, x.bitrate && x.bitrate + ' kbit/s'].filter(Boolean).join(' · ');
@@ -253,9 +253,9 @@ const Tuner = {
         if (!f.q && !f.genre && !f.country) { i.focus(); return; }
         const my = this.tiSeq = (this.tiSeq || 0) + 1; f.res = 'busy'; draw();
         let r;
-        try { r = await (await fetch('/api/ti/find?' + new URLSearchParams({ q: f.q, genre: f.genre ? f.genre.id : '', country: f.country ? f.country.id : '' }))).json(); } catch (err) { r = { err: 'nicht erreichbar' }; }
+        try { r = await (await fetch('/api/ti/find?' + new URLSearchParams({ q: f.q, genre: f.genre ? f.genre.id : '', country: f.country ? f.country.id : '' }))).json(); } catch (err) { r = { err: _t('not reachable') }; }
         if (my !== this.tiSeq) return;
-        f.res = Array.isArray(r) ? r : { err: r.error || 'Fehler' }; if (curPop === m) draw();
+        f.res = Array.isArray(r) ? r : { err: r.error || _t('Error') }; if (curPop === m) draw();
       });
       draw();
       setTimeout(() => { i.focus(); if (!f.res && (f.genre || f.country) && !f.q) fm.requestSubmit(); }, 30);
@@ -282,7 +282,7 @@ const Tuner = {
       Object.assign(st, { ps: c.ps, pty: 'POP M', ti: null, tiId: c.tiId, custom: true });
     }
     this.live = false;
-    fetch('/api/ping').then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { this.live = true; $('#tuDisplay').style.cursor = 'pointer'; $('#tuDisplay').title = 'Klicken: TuneIn-Sender suchen (wie SEARCH)'; if (s.power) { this.playing = undefined; this.retune(); } this.ui(); } }).catch(() => {}); // switched on before the server answered: now the real station
+    fetch('/api/ping').then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { this.live = true; $('#tuDisplay').style.cursor = 'pointer'; $('#tuDisplay').title = _t('Click: find TuneIn stations (like SEARCH)'); if (s.power) { this.playing = undefined; this.retune(); } this.ui(); } }).catch(() => {}); // switched on before the server answered: now the real station
     on('#tuDisplay', () => this.search());
     on('#tuSearch', () => this.search());
     on('#tuPower', () => { s.power = !s.power; this.playing = undefined; this.retune(); this.ui(); this.save(); });
@@ -299,7 +299,7 @@ const Tuner = {
       if (s.disp === 2 || this.ptySel != null) { this.ptySearch(); return; } // display on PTY: the key searches by programme type
       if (!s.preset) { this.flash('NO PRESET'); return; }
       const k = s.cls + ':' + s.preset;
-      ask($('#tuName'), 'Name für Speicher ' + 'ABC'[s.cls] + s.preset + ' (max. 8 Zeichen)', s.names[k] || '', 8, v => { if (v.trim()) s.names[k] = v; else delete s.names[k]; s.disp = 1; this.save(); this.ui(); });
+      ask($('#tuName'), _t('Name for memory {m} (max. 8 characters)', { m: 'ABC'[s.cls] + s.preset }), s.names[k] || '', 8, v => { if (v.trim()) s.names[k] = v; else delete s.names[k]; s.disp = 1; this.save(); this.ui(); });
     });
     this.ptySearch = () => {
       if (this.ptySel == null) { const cur = this.cur && this.cur.pty; this.ptySel = Math.max(0, this.PTYS.indexOf(cur || 'POP M')); this.ui(); clearTimeout(this.ptyT); this.ptyT = setTimeout(() => { this.ptySel = null; this.ui(); }, 8000); }
@@ -319,7 +319,7 @@ const Tuner = {
     for (let i = 0; i < 12; i++) {
       const b = document.createElement('button'); b.className = 'btn';
       b.style.cssText = `left:${(i % 6) * 63}px;top:${Math.floor(i / 6) * 40}px;width:61px;height:31px`; // two rows of six, nearly touching, as on the F-550RDS
-      b.title = 'Stationstaste ' + (i + 1);
+      b.title = _t('Station key ') + (i + 1);
       b.innerHTML = `<span class="pn">${i + 1}/${i + 13}/${i + 25}</span><span class="pl"></span>`; // printed number, then the stored name
       b.addEventListener('click', () => this.pressPreset(i));
       box.append(b);

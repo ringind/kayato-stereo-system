@@ -53,7 +53,7 @@ case "list":
   let cur = current(), list = outputs()
   out(["current": list.first { $0.id == cur }?.uid ?? "", "devices": list.map { ["uid": $0.uid, "name": $0.name] }])
 case "set" where args.count > 2:
-  guard let d = outputs().first(where: { $0.uid == args[2] }) else { out(["err": "Ausgabegerät nicht gefunden"]) }
+  guard let d = outputs().first(where: { $0.uid == args[2] }) else { out(["err": "Output device not found"]) }
   var a = addr(kAudioHardwarePropertyDefaultOutputDevice), id = d.id
   let e = AudioObjectSetPropertyData(SYS, &a, 0, nil, UInt32(MemoryLayout<AudioDeviceID>.size), &id)
   if e != noErr { out(["err": "Umschalten abgelehnt (\(e))"]) }

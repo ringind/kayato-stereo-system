@@ -25,7 +25,7 @@ const TT = {
     this.spRec(a);
   },
   async again(e) { // an earlier record: the same files, or the Spotify album fresh
-    if (e.files) { const t = await Media.files(e.files); if (t.length) this.fileRec(t); else { Recent.drop('tt', e.id); popup($('#ttPlate'), 'Dateien nicht mehr vorhanden', () => {}); } return; }
+    if (e.files) { const t = await Media.files(e.files); if (t.length) this.fileRec(t); else { Recent.drop('tt', e.id); popup($('#ttPlate'), _t('Files no longer there'), () => {}); } return; }
     if (!await SP.ready($('#ttPlate'))) return;
     try { const a = await SP.byRef(e.ref); if (a.tracks.length) e.ref.kind === 'track' ? this.spSingle(a) : this.spRec(a); } catch (err) { popup($('#ttPlate'), 'Spotify: ' + err.message, () => {}); }
   },
@@ -115,16 +115,16 @@ const TT = {
   },
   playTrack(i) { // a track chosen in the menu: the arm lifts, swings to the start of that track and goes down there
     const s = this.side && this.side.segs[i]; if (!s) return;
-    if (!this.power) { notice('PL-333: Die Anlage ist aus'); return; }
+    if (!this.power) { notice(_t('PL-333: the stack is off')); return; }
     this.motor = true; this.cueT = s.start; this.auto = 'lead'; this.liftT = 1; this.autoTarget = this.thetaOf(this.rOf(s.start));
     this.ui();
   },
   ui() {
     $('#ttSpeed').classList.toggle('r', this.cfg.speed === 45); $('#ttSize').classList.toggle('r', this.cfg.size !== 17); $('#ttCue').classList.toggle('r', !!this.cueUp); // !!: toggle(name, undefined) would flip the lever on every redraw (SPEED, SIZE …) $('#ttPrintLed').classList.toggle('on', this.print);
-    $('#lid').classList.toggle('open', this.lidOpen); $('#lid').title = this.lidOpen ? 'Haube schließen' : 'Haube öffnen';
+    $('#lid').classList.toggle('open', this.lidOpen); $('#lid').title = this.lidOpen ? _t('Close the lid') : _t('Open the lid');
     $('#tt').classList.toggle('top', this.lidOpen); // lid open: seen straight from above
     const nz = $('#ttNoise'); if (nz) { nz.value = this.noise; nz.style.setProperty('--p', this.noise * 100 + '%'); } // also after a profile
-    $('#lid').title = this.lidOpen ? 'Haube schließen' : 'Haube öffnen';
+    $('#lid').title = this.lidOpen ? _t('Close the lid') : _t('Open the lid');
     this.drawRecord();
   },
   coverUrl(u) { return typeof u === 'string' && (/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(u) || (u.startsWith('blob:' + location.origin + '/') && [...(this._pics || new Map()).values()].includes(u))) ? u : ''; }, // only Spotify's picture server, or a cover made here from an own file
@@ -326,7 +326,7 @@ const TT = {
     this.drawRecord();
     on('#ttPower', () => { this.power = !this.power; if (!this.power) this.stopArm(); A.click(null, .1); this.ui(); });
     on('#ttSpeed', () => { this.cfg.speed = this.cfg.speed === 45 ? 33 : 45; A.click(null, .05); this.save(); this.ui();
-      if (this.rec && this.side && this.side.segs.some(s => s.sp) && !(typeof Mac !== 'undefined' && Mac.carries('com.spotify.client'))) notice('SPEED: Spotify ändert die Tonhöhe nur, wenn der Mac-Ton über die Anlage läuft'); });
+      if (this.rec && this.side && this.side.segs.some(s => s.sp) && !(typeof Mac !== 'undefined' && Mac.carries('com.spotify.client'))) notice(_t('SPEED: Spotify changes pitch only when the Mac sound runs through the stack')); });
     const nz = $('#ttNoise'), nzShow = () => nz.style.setProperty('--p', this.noise * 100 + '%');
     nz.value = this.noise; nzShow();
     nz.addEventListener('input', () => { this.cfg.noise = +nz.value; this.save(); nzShow(); });
@@ -355,15 +355,15 @@ const TT = {
       if (this.fx) return;
       // the tracks of the side facing up: a click plays one from its start; the one under the needle is marked
       const cur = this.curTrack();
-      const tr = this.side && this.side.segs.length ? [{ head: `Seite ${this.rec.side} · ${this.side.segs.length === 1 ? '1 Titel' : this.side.segs.length + ' Titel'}` },
-        ...this.side.segs.map((s, i) => ({ label: `${i === cur && this.player.playing ? '▶ ' : ''}${i + 1}. ${String(s.title || this.rec.name || 'Titel').split(' – ')[0]}`, sub: fmtTime(s.dur), cur: i === cur, action: () => this.playTrack(i) }))] : [];
-      if (this.motor || Math.abs(this.theta - this.REST) > 1) { if (tr.length) menu($('#ttPlate'), 'Plattenteller', tr); return; } // while it plays: only the tracks
-      const flip = this.rec && { label: 'Platte wenden', sub: 'auf Seite ' + (this.rec.side === 'A' ? 'B' : 'A'), action: () => this.ceremony('flip', () => { this.rec.side = this.rec.side === 'A' ? 'B' : 'A'; this.keep(); }) };
-      menu($('#ttPlate'), 'Plattenteller', [...tr, tr.length && { head: 'Platte' }, flip, ...Recent.rows('tt', e => this.again(e)),
-        { label: 'Eigene Audiodatei als LP…', sub: 'eine Datei pro Seite', action: async () => { const f = await pickFiles(true); if (!f.length) return; const t = await decodeFiles(f.slice(0, 2)); if (t.length) this.fileRec(t); } },
-        { label: 'Spotify-Album als LP…', sub: 'nur lokal, Spotify Premium', action: async () => { if (!await SP.ready($('#ttPlate'))) return; const a = await SP.pick($('#ttPlate'), 'album'); if (a && a.tracks.length) this.spRec(a); } },
-        { label: 'Spotify-Song als Single…', sub: 'Lieblingssongs oder Suche, mit dem Cover der Single', action: async () => { if (!await SP.ready($('#ttPlate'))) return; const a = await SP.pick($('#ttPlate'), 'track'); if (a && a.tracks.length) this.spSingle(a); } },
-        this.rec && { label: 'Platte abnehmen', action: () => this.ceremony('off', null, () => { this.rec = null; this.keep({ kind: 'none' }); }) }
+      const tr = this.side && this.side.segs.length ? [{ head: _t('Side {s}', { s: this.rec.side }) + ' · ' + _t.n(this.side.segs.length, '{n} track', '{n} tracks') },
+        ...this.side.segs.map((s, i) => ({ label: `${i === cur && this.player.playing ? '▶ ' : ''}${i + 1}. ${String(s.title || this.rec.name || _t('Track')).split(' – ')[0]}`, sub: fmtTime(s.dur), cur: i === cur, action: () => this.playTrack(i) }))] : [];
+      if (this.motor || Math.abs(this.theta - this.REST) > 1) { if (tr.length) menu($('#ttPlate'), _t('Platter'), tr); return; } // while it plays: only the tracks
+      const flip = this.rec && { label: _t('Turn the record over'), sub: _t('to side {s}', { s: this.rec.side === 'A' ? 'B' : 'A' }), action: () => this.ceremony('flip', () => { this.rec.side = this.rec.side === 'A' ? 'B' : 'A'; this.keep(); }) };
+      menu($('#ttPlate'), _t('Platter'), [...tr, tr.length && { head: _t('Record') }, flip, ...Recent.rows('tt', e => this.again(e)),
+        { label: _t('Own audio file as an LP…'), sub: _t('one file per side'), action: async () => { const f = await pickFiles(true); if (!f.length) return; const t = await decodeFiles(f.slice(0, 2)); if (t.length) this.fileRec(t); } },
+        { label: _t('Spotify album as an LP…'), sub: _t('Spotify Premium'), action: async () => { if (!await SP.ready($('#ttPlate'))) return; const a = await SP.pick($('#ttPlate'), 'album'); if (a && a.tracks.length) this.spRec(a); } },
+        { label: _t('Spotify song as a single…'), sub: _t('liked songs or search, with the single’s cover'), action: async () => { if (!await SP.ready($('#ttPlate'))) return; const a = await SP.pick($('#ttPlate'), 'track'); if (a && a.tracks.length) this.spSingle(a); } },
+        this.rec && { label: _t('Take off the record'), action: () => this.ceremony('off', null, () => { this.rec = null; this.keep({ kind: 'none' }); }) }
       ]);
     });
     this.ui();

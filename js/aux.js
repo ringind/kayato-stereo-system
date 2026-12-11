@@ -15,7 +15,7 @@ const Aux = {
   // display only: a microphone next to the speakers would otherwise hear itself and feed back
   mode() { if (this.playG) A.ramp(this.playG.gain, this.st.vis ? 0 : 1); EQ.apply(); },
   setVis(v) { this.st.vis = !!v; this.save(); this.mode(); },
-  chLabel(a = this.st.a, b = this.st.b) { return a === b ? 'Kanal ' + a + ' (mono)' : 'Kanäle ' + a + '/' + b; },
+  chLabel(a = this.st.a, b = this.st.b) { return a === b ? _t('Channel {a} (mono)', { a }) : _t('Channels {a}/{b}', { a, b }); },
   want() { const s = Amp.st; return this.avail && !!this.st.uid && s.power && Amp.INPUTS[s.input] === 'aux' && A.ctx && A.ctx.state === 'running'; },
   tick() {
     const w = this.want(), key = [this.st.uid, this.st.a, this.st.b].join('|');
@@ -36,12 +36,17 @@ const Aux = {
     } catch (e) { this.fail(e.message || String(e)); }
   },
   stop() { this.running = false; this.active = false; this.peak = 0; this.io.lineIn(false); },
+  // the helper speaks English: its message in the app's language
+  tr(m) { let r; m = String(m || '');
+    if ((r = m.match(/^Channel (\d+) does not exist \(the device has (\d+) inputs\)$/))) return _t('Channel {c} does not exist (the device has {n} inputs)', { c: r[1], n: r[2] });
+    if ((r = m.match(/^Input cannot be opened \((.*)\)$/))) return _t('Input cannot be opened ({s})', { s: r[1] });
+    return _t(m); },
   fail(msg) { this.running = false; this.active = false; this.err = msg; this.errT = performance.now(); },
   ev(d) {
     if (d.ev === 'start') { this.active = true; this.err = null; }
     else if (d.ev === 'lvl') this.peak = d.peak;
-    else if (d.ev === 'err') this.err = d.msg;
-    else if (d.ev === 'exit' && this.running) this.fail(d.msg || 'Eingang beendet');
+    else if (d.ev === 'err') this.err = Aux.tr(d.msg);
+    else if (d.ev === 'exit' && this.running) this.fail(d.msg || _t('Input ended'));
   },
   choose(dev, a, b) {
     if (dev) Object.assign(this.st, { uid: dev.uid, name: dev.name });

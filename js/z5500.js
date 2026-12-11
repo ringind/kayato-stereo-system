@@ -9,11 +9,11 @@ const ZS = {
   flash(t, ms = 1500) { this.msg = t; this.msgT = performance.now() + ms; this.ui(); clearTimeout(this.fT); this.fT = setTimeout(() => this.ui(), ms + 20); },
   // one key = one IR code; steps of the same key pressed quickly in a row go out as one call with repeats
   send(cmd, label) {
-    if (!HA.ready) { this.flash('HA FEHLT', 2500); return; }
+    if (!HA.ready) { this.flash('NO HA', 2500); return; }
     this.shown = null; // the pod shows something else now
     this.flash(label || cmd.toUpperCase());
     led('#zsLed', true);
-    HA.send('z5500', cmd).then(ok => { led('#zsLed', false); if (!ok) this.flash('IR FEHLER', 2500); });
+    HA.send('z5500', cmd).then(ok => { led('#zsLed', false); if (!ok) this.flash('IR ERROR', 2500); });
   },
   // the control pod shows a level (VOLUME, SUB, CENTER, SURROUND) at the first press of its + or − and changes it only
   // from the next press on, while the value is still shown. So: one press more when the pod shows
@@ -30,12 +30,12 @@ const ZS = {
   flush(k) {
     const net = this.pend[k]; this.pend[k] = 0;
     if (!net) return;
-    if (!HA.ready) { this.flash('HA FEHLT', 2500); return; }
+    if (!HA.ready) { this.flash('NO HA', 2500); return; }
     const sh = this.shown, awake = sh && sh.k === k && performance.now() - sh.t < (this.st.show || 4) * 1000;
     const n = Math.abs(net) + (awake ? 0 : 1), cmd = this.CMD[k] + (net > 0 ? '_up' : '_down');
     this.shown = { k, t: performance.now() }; // keeps the pod's display from timing out while the call is queued
     led('#zsLed', true);
-    HA.send('z5500', cmd, n, .5).then(ok => { this.shown = ok ? { k, t: performance.now() } : null; led('#zsLed', false); if (!ok) this.flash('IR FEHLER', 2500); });
+    HA.send('z5500', cmd, n, .5).then(ok => { this.shown = ok ? { k, t: performance.now() } : null; led('#zsLed', false); if (!ok) this.flash('IR ERROR', 2500); });
   },
   vol(d) { this.rot += d * 15; $('#zsVolK .cap').style.transform = `rotate(${this.rot}deg)`; this.step('vol', d, 'VOL'); },
   ui() {
@@ -45,7 +45,7 @@ const ZS = {
     const sg = v => (v > 0 ? '+' : '') + v;
     for (const id of ['#zsSub', '#zsCen', '#zsSur', '#zsVol']) led(id, true); // the counters always lit
     $('#zsSub').textContent = sg(s.sub); $('#zsCen').textContent = sg(s.cen); $('#zsSur').textContent = sg(s.sur); $('#zsVol').textContent = sg(s.vol);
-    nowLine('#zsNow', 'LOGITECH Z-5500 · INFRAROT' + (HA.ready ? '' : ' · ⚙ HOME ASSISTANT EINRICHTEN') + (HA.err ? ' · ' + HA.err : ''));
+    nowLine('#zsNow', 'LOGITECH Z-5500 · INFRARED' + (HA.ready ? '' : ' · ⚙ SET UP HOME ASSISTANT') + (HA.err ? ' · ' + HA.err : ''));
   },
   init() {
     const s = this.st;
@@ -61,7 +61,7 @@ const ZS = {
     }
     on('#zsVolUp', () => this.vol(1)); on('#zsVolDn', () => this.vol(-1));
     // VOLUME: an endless knob, one step per 15° (drag up/down or along), mouse wheel, arrow keys
-    const k = $('#zsVolK'); k.classList.add('ctl'); k.tabIndex = 0; k.setAttribute('role', 'slider'); k.setAttribute('aria-label', 'Lautstärke Z-5500');
+    const k = $('#zsVolK'); k.classList.add('ctl'); k.tabIndex = 0; k.setAttribute('role', 'slider'); k.setAttribute('aria-label', _t('Volume Z-5500'));
     let y0 = null;
     k.addEventListener('pointerdown', e => { y0 = e.clientY - e.clientX; k.setPointerCapture(e.pointerId); });
     k.addEventListener('pointermove', e => { if (y0 == null) return; const d = Math.trunc((y0 - (e.clientY - e.clientX)) / 12); if (d) { y0 -= d * 12; for (let i = 0; i < Math.abs(d); i++) this.vol(Math.sign(d)); } });
@@ -70,7 +70,7 @@ const ZS = {
     k.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); this.vol(1); } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); this.vol(-1); } });
     // a click on the display: counters back to 0 (after setting the Z-5500 by hand)
     on('#zsDisplay', () => { Object.assign(s, { sub: 0, cen: 0, sur: 0, vol: 0 }); this.save(); this.flash('RESET', 900); });
-    $('#zsDisplay').title = 'Klick: Zähler auf 0 (die Z-5500 meldet nichts zurück; die Zahlen zählen gesendete Schritte)';
+    $('#zsDisplay').title = _t('Click: counters to 0 (the Z-5500 reports nothing back; the numbers count the steps sent)');
     this.ui();
   }
 };

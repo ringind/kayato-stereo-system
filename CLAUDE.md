@@ -1,5 +1,5 @@
-# Hinweise für Claude Code
+# Notes for Claude Code
 
-Die Arbeitsanweisungen für KI-Assistenten stehen in AGENTS.md und gelten hier vollständig:
+The instructions for AI assistants are in AGENTS.md and apply here in full:
 
 @AGENTS.md

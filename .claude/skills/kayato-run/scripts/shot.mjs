@@ -7,8 +7,8 @@ const p = await connect();
 let clip;
 if (sel) {
   const b = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); if (!r.width) return 0; return { x: r.x, y: r.y, width: r.width, height: r.height }; })()`);
-  if (b === 0) { console.error('Element ist ausgeblendet (Breite 0): ' + sel); process.exit(1); }
-  if (!b) { console.error('Element nicht gefunden: ' + sel); process.exit(1); }
+  if (b === 0) { console.error('Element is hidden (width 0): ' + sel); process.exit(1); }
+  if (!b) { console.error('Element not found: ' + sel); process.exit(1); }
   clip = { ...b, scale: +scale };
 }
 const s = await p.call('Page.captureScreenshot', { format: 'png', ...(clip ? { clip } : {}) });

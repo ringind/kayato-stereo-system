@@ -49,10 +49,10 @@ if args.count >= 2 && args[1] == "list" {
   if let j = try? JSONSerialization.data(withJSONObject: ["devices": list]), let s = String(data: j, encoding: .utf8) { print(s) }
   exit(0)
 }
-guard args.count >= 5, args[1] == "run", let ca = Int(args[3]), let cb = Int(args[4]) else { fail("Aufruf: kayato-in run <uid> <a> <b>") }
-guard let dev = devices().first(where: { string($0, kAudioDevicePropertyDeviceUID) == args[2] }) else { fail("Soundkarte nicht gefunden") }
+guard args.count >= 5, args[1] == "run", let ca = Int(args[3]), let cb = Int(args[4]) else { fail("Usage: kayato-in run <uid> <a> <b>") }
+guard let dev = devices().first(where: { string($0, kAudioDevicePropertyDeviceUID) == args[2] }) else { fail("Sound card not found") }
 let total = inChannels(dev)
-if ca < 1 || cb < 1 || ca > total || cb > total { fail("Kanal \(max(ca, cb)) gibt es nicht (das Gerät hat \(total) Eingänge)") }
+if ca < 1 || cb < 1 || ca > total || cb > total { fail("Channel \(max(ca, cb)) does not exist (the device has \(total) inputs)") }
 
 var rateA = addr(kAudioDevicePropertyNominalSampleRate), rate = Float64(48000), rsz = UInt32(MemoryLayout<Float64>.size)
 AudioObjectGetPropertyData(dev, &rateA, 0, nil, &rsz, &rate)
@@ -84,9 +84,9 @@ let st = AudioDeviceCreateIOProcIDWithBlock(&proc, dev, nil) { _, inData, _, _, 
   let data = out.withUnsafeBufferPointer { Data(buffer: $0) }
   wq.async { FileHandle.standardOutput.write(data) } // the overlay gone: SIGPIPE ends this program
 }
-if st != noErr || proc == nil { fail("Eingang nicht zu öffnen (\(st))") }
+if st != noErr || proc == nil { fail("Input cannot be opened (\(st))") }
 // macOS asks for the microphone permission here the first time; without it the input stays silent
-if AudioDeviceStart(dev, proc) != noErr { fail("Eingang startet nicht (Mikrofon-Erlaubnis?)") }
+if AudioDeviceStart(dev, proc) != noErr { fail("Input does not start (microphone permission?)") }
 log(["ev": "start", "rate": rate, "ch": total])
 
 func stop() { if let p = proc { AudioDeviceStop(dev, p); AudioDeviceDestroyIOProcID(dev, p) }; proc = nil }
@@ -96,7 +96,7 @@ timer.setEventHandler {
   if getppid() == 1 { stop(); exit(0) } // the overlay is gone
   var alive = UInt32(1), asz = UInt32(MemoryLayout<UInt32>.size), aa = addr(kAudioDevicePropertyDeviceIsAlive)
   AudioObjectGetPropertyData(dev, &aa, 0, nil, &asz, &alive)
-  if alive == 0 { stop(); fail("Soundkarte getrennt") }
+  if alive == 0 { stop(); fail("Sound card disconnected") }
   lock.lock(); let p = peak, f = frames; peak = 0; frames = 0; lock.unlock()
   log(["ev": "lvl", "peak": Double(p), "frames": f])
 }

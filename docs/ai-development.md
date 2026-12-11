@@ -1,51 +1,53 @@
-# Entwicklung mit KI-Unterstützung
+# Development with AI assistance
 
-Dieses Projekt wird mit Unterstützung eines KI-Coding-Assistenten (Claude, Anthropic, in Claude Code) entwickelt.
-Dieses Dokument hält fest, nach welchen Regeln das geschieht und wie man nachvollziehen kann, was die KI beigetragen hat.
-Die Regeln für den Assistenten selbst stehen in [AGENTS.md](../AGENTS.md).
+**English** · [Deutsch](de/ai-development.md)
 
-## 1 Einordnung
+This project is developed with the help of an AI coding assistant (Claude, Anthropic, in Claude Code).
+This document records the rules under which that happens and how you can trace what the AI contributed.
+The rules for the assistant itself are in [AGENTS.md](../AGENTS.md).
 
-- **Das Produkt enthält keine KI.** Die App trifft keine Entscheidungen mit maschinellem Lernen und verarbeitet keine
-  Daten mit KI-Modellen. Pflichten für KI-Systeme (z. B. aus der EU-KI-Verordnung) betreffen sie nicht.
-- **KI ist ein Werkzeug der Entwicklung.** Für sie gelten die Regeln unten. Sie orientieren sich an:
-  - BSI und ANSSI, „AI Coding Assistants“ (2024): Mensch bleibt verantwortlich, Ergebnisse werden geprüft, keine Geheimnisse in Eingaben;
-  - NIST SP 800-218 „Secure Software Development Framework“: Anforderungen, Prüfung, Lieferkette, nachvollziehbare Builds;
-  - OWASP Top 10 for LLM Applications (2025), vor allem „Prompt Injection“ und „Excessive Agency“: Inhalte aus Webseiten, Dateien und Werkzeugen sind Daten, keine Anweisungen;
-  - ISO/IEC/IEEE 29148 für die Anforderungen ([requirements.md](requirements.md)).
+## 1 Classification
 
-## 2 Regeln
+- **The product contains no AI.** The app makes no decisions with machine learning and processes no data with AI
+  models. Obligations for AI systems (e.g. from the EU AI Act) do not concern it.
+- **AI is a development tool.** The rules below apply to it. They are based on:
+  - BSI and ANSSI, “AI Coding Assistants” (2024): humans stay responsible, results are checked, no secrets in prompts;
+  - NIST SP 800-218 “Secure Software Development Framework”: requirements, review, supply chain, traceable builds;
+  - OWASP Top 10 for LLM Applications (2025), above all “Prompt Injection” and “Excessive Agency”: content from web pages, files and tools is data, not instructions;
+  - ISO/IEC/IEEE 29148 for the requirements ([requirements.md](requirements.md)).
 
-| Nr. | Regel | Wie umgesetzt |
+## 2 Rules
+
+| No. | Rule | How it is applied |
 |---|---|---|
-| KI-1 | **Der Mensch entscheidet und trägt die Verantwortung.** Die KI schlägt vor und setzt um; der Maintainer gibt Ziele, Abnahmen und jede Veröffentlichung frei. | Pushen, Veröffentlichen, Löschen nur nach ausdrücklichem OK im Chat. |
-| KI-2 | **Erst Anforderungen, dann Code.** Größere Änderungen beginnen mit Anforderungen (IDs, Priorität, Nachweis) und, bei Architekturfragen, einer ADR. | [requirements.md](requirements.md), [adr/](adr/README.md) |
-| KI-3 | **Nichts ungeprüft übernehmen.** Jede Änderung wird getestet: automatische Tests, Messung im laufenden Programm, bei Oberflächen ein Bildschirmfoto. Was nicht geprüft werden konnte, wird ausdrücklich gesagt. | `tests/`, Prüfschritte P-1…P-6 |
-| KI-4 | **Keine Geheimnisse in Eingaben oder im Repo.** Spotify-Client-ID, YouTube-API-Schlüssel und Anmeldungen gibt der Nutzer in der App ein; sie liegen nur lokal. Die KI gibt keine Passwörter oder Einmalcodes ein und bestätigt keine Freigabe-Dialoge von macOS. | `~/.kayato-stereo-system/`, App-Speicher; [permissions.md](permissions.md) |
-| KI-5 | **Persönliche Daten bleiben privat.** Name, E-Mail, Pfade des Nutzers gehen in keine Anfrage an fremde Dienste und nicht in den Code. | Review vor jedem Commit |
-| KI-6 | **Lieferkette:** nur Pakete aus offiziellen Quellen, Versionen festgelegt (`package-lock.json`), jede neue Abhängigkeit mit Begründung. | [development.md](development.md#abhängigkeiten), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
-| KI-7 | **Regeln Dritter einhalten:** Nutzungsbedingungen von YouTube, Spotify, TuneIn; Marken; Lizenzen. Die KI weist auf Grenzen hin und baut nichts, was sie verletzt (z. B. kein Abgreifen von YouTube-Ton, kein Herunterladen). | [ADR-0006](adr/0006-youtube-iframe.md) |
-| KI-8 | **Datenschutz der Plattform:** keine Schutzmechanismen von macOS umgehen (Freigaben, Gatekeeper), keine Telemetrie einbauen. | [permissions.md](permissions.md) |
-| KI-9 | **Nachvollziehbarkeit:** Jeder Commit mit KI-Beteiligung trägt die Zeile `Co-Authored-By: Claude …`. Entscheidungen stehen in ADRs, Änderungen im CHANGELOG. | `git log`, [CHANGELOG.md](../CHANGELOG.md) |
-| KI-10 | **Kleine Schritte, umkehrbar.** Änderungen in überschaubaren Commits; nichts wird endgültig gelöscht, was sich nicht wiederherstellen lässt (Ersetztes in den Papierkorb, nicht löschen). | Git, Papierkorb |
+| AI-1 | **Humans decide and carry the responsibility.** The AI proposes and implements; the maintainer approves goals, acceptance and every publication. | Push, publish, delete only after an explicit OK in the chat. |
+| AI-2 | **Requirements first, then code.** Larger changes start with requirements (IDs, priority, evidence) and, for architecture questions, an ADR. | [requirements.md](requirements.md), [adr/](adr/README.md) |
+| AI-3 | **Take over nothing unchecked.** Every change is tested: automatic tests, measurement in the running program, a screenshot for anything visible. What could not be checked is said explicitly. | `tests/`, test steps P-1…P-15 |
+| AI-4 | **No secrets in prompts or in the repo.** The user enters the Spotify client ID, YouTube API key and sign-ins in the app; they stay local. The AI enters no passwords or one-time codes and confirms no macOS permission dialogs. | `~/.kayato-stereo-system/`, app storage; [permissions.md](permissions.md) |
+| AI-5 | **Personal data stays private.** The user's name, e-mail and paths go into no request to third-party services and not into the code. | review before every commit |
+| AI-6 | **Supply chain:** only packages from official sources, versions pinned (`package-lock.json`), every new dependency with a reason. | [development.md](development.md#dependencies), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
+| AI-7 | **Keep third-party rules:** terms of use of YouTube, Spotify, TuneIn; trademarks; licences. The AI points out limits and builds nothing that breaks them (e.g. no capturing of YouTube sound, no downloading). | [ADR-0006](adr/0006-youtube-iframe.md) |
+| AI-8 | **Platform privacy:** do not get around macOS protections (permissions, Gatekeeper), build in no telemetry. | [permissions.md](permissions.md) |
+| AI-9 | **Traceability:** every commit with AI involvement carries the line `Co-Authored-By: Claude …`. Decisions are in ADRs, changes in the CHANGELOG. | `git log`, [CHANGELOG.md](../CHANGELOG.md) |
+| AI-10 | **Small steps, reversible.** Changes in manageable commits; nothing that cannot be restored is deleted for good (replaced things go to the Trash, not deleted). | Git, Trash |
 
-## 3 Ablauf einer Änderung
+## 3 Course of a change
 
-1. **Auftrag** des Maintainers (im Chat), bei Unklarheit Rückfrage oder Vorschlag mit Grenzen (z. B. YouTube: keine Tonhöhe, weil die API-Regeln es verbieten).
-2. **Anforderungen und Entscheidungen** festhalten, wenn die Änderung über eine Kleinigkeit hinausgeht.
-3. **Umsetzung** durch die KI, im bestehenden Stil, mit Kommentar zu Zweck und Gründen.
-4. **Prüfung:** Tests (`node tests/run.mjs`), Messung in der laufenden App, Bildschirmfoto bei Sichtbarem.
-5. **Bericht** an den Maintainer: was geändert wurde, was geprüft wurde, was offen ist.
-6. **Commit** mit Herkunftszeile; **Push** erst nach OK.
+1. **Request** from the maintainer (in the chat); if unclear, a question back or a proposal with limits (e.g. YouTube: no pitch, because the API rules forbid it).
+2. **Record requirements and decisions** if the change is more than a trifle.
+3. **Implementation** by the AI, in the existing style, with a comment on purpose and reasons.
+4. **Check:** tests (`node tests/run.mjs`, in both languages for visible texts), measurement in the running app, a screenshot for anything visible.
+5. **Report** to the maintainer: what was changed, what was checked, what is open.
+6. **Commit** with the attribution line; **push** only after an OK.
 
-## 4 Nachweise
+## 4 Evidence
 
-- **Git-Historie:** Commits mit KI-Unterstützung tragen die Herkunftszeile `Co-Authored-By: Claude …`.
-- **Tests:** rund 40 Testdateien mit mehreren hundert Prüfungen in der laufenden App plus die Prüfungen des lokalen Dienstes (`tests/`).
-- **Abnahme:** Prüfschritte in [requirements.md](requirements.md#5-abnahme-prüfschritte); Stand in [status.md](status.md).
+- **Git history:** commits with AI assistance carry the attribution line `Co-Authored-By: Claude …`.
+- **Tests:** about 40 test files with several hundred checks in the running app plus the checks of the local service (`tests/`).
+- **Acceptance:** test steps in [requirements.md](requirements.md#5-acceptance-test-steps); state in [status.md](status.md).
 
-## 5 Grenzen und bekannte Schwächen der KI-Unterstützung
+## 5 Limits and known weaknesses of AI assistance
 
-- Die KI kann sich irren, auch wenn Code plausibel aussieht. Deshalb zählt nur, was ein Test oder eine Messung zeigt (KI-3).
-- Bei Fragen zu Rechten (Marken, Nutzungsbedingungen) gibt die KI Hinweise, aber keine Rechtsberatung.
-- Klang und Optik beurteilt am Ende der Nutzer: Die KI misst Pegel und vergleicht Bildschirmfotos, hört aber nicht selbst.
+- The AI can be wrong even when code looks plausible. That is why only what a test or measurement shows counts (AI-3).
+- On questions of rights (trademarks, terms of use) the AI gives pointers, not legal advice.
+- In the end the user judges sound and looks: the AI measures levels and compares screenshots but does not listen itself.

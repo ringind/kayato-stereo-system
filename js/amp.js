@@ -149,7 +149,7 @@ const Amp = {
     const sg = v => v > 0 ? '+' + (v * 10).toFixed(0) : v < 0 ? '−' + (-v * 10).toFixed(0) : '0';
     $('#ampCDb').textContent = this.dbText(s.vol);
     $('#ampCBassV').textContent = sg(s.bass) + ' dB'; $('#ampCTrebleV').textContent = sg(s.treble) + ' dB';
-    $('#ampCBalV').textContent = Math.abs(s.bal) < .025 ? 'MITTE' : (s.bal < 0 ? 'L ' : 'R ') + Math.round(Math.abs(s.bal) * 100);
+    $('#ampCBalV').textContent = Math.abs(s.bal) < .025 ? 'CENTER' : (s.bal < 0 ? 'L ' : 'R ') + Math.round(Math.abs(s.bal) * 100);
     for (const id of ['#ampCVol', '#ampCBass', '#ampCTreble', '#ampCBal']) { const e = $(id); e.style.setProperty('--p', ((e.value - e.min) / (e.max - e.min) * 100) + '%'); }
   },
   cinit(ch) {
@@ -157,7 +157,7 @@ const Amp = {
     const knob = (k, v) => { ch(k)(v); if (this.k[k]) this.k[k].set(v, false); };
     this.cEls = {
       inp: mk('#ampCIn', ['TAPE 1', 'CD', 'PHONO', 'SPOTIFY', 'PRACTICE', 'TUNER', 'AUX'], 'ci', i => { knob('input', i); A.click && A.click(null, .05); }),
-      rec: mk('#ampCRec', ['SPOTIFY', 'PRACTICE', 'SOURCE', 'OFF', 'CD', 'TUNER'], 'cr', i => knob('rec', i), ['REC: Spotify (N-737) auf das Kassettendeck', 'REC: Practice (PDL-50) auf das Kassettendeck', 'REC: Quelle', 'REC: aus', 'REC: CD', 'REC: Tuner']),
+      rec: mk('#ampCRec', ['SPOTIFY', 'PRACTICE', 'SOURCE', 'OFF', 'CD', 'TUNER'], 'cr', i => knob('rec', i), [_t('REC: Spotify (N-737) to the cassette deck'), _t('REC: Practice (PDL-50) to the cassette deck'), _t('REC: source'), _t('REC: off'), 'REC: CD', 'REC: Tuner']),
       keys: {}
     };
     const keys = [['loud', 'LOUDNESS', () => ch('loud')(!s.loud)], ['adpt', 'ADPT', () => ch('adpt')(!s.adpt)], ['direct', 'DIRECT', () => ch('direct')(!s.direct)],
@@ -226,7 +226,7 @@ const MacOut = {
   map: store.get('spkOut', { 1: null, 2: null, 3: null }), // {uid, name}, {kind: 'both'} (A+B only) or null
   last: 0, err: '',
   LABEL: { 1: 'A', 2: 'B', 3: 'A+B' },
-  list() { return this.avail ? window.kayato.outList() : Promise.resolve({ err: 'nur in der Mac-App' }); },
+  list() { return this.avail ? window.kayato.outList() : Promise.resolve({ err: _t('only in the Mac app') }); },
   follow(pos) {
     if (pos === this.last) return; this.last = pos;
     const d = pos && this.map[pos];
@@ -254,12 +254,12 @@ const MacOut = {
     };
     if (d.kind === 'both') {
       const a = this.map[1], b = this.map[2];
-      if (!a || !b) { this.err = 'A+B gleichzeitig: erst für A und für B je eine Ausgabe wählen'; Dual.stop(); }
+      if (!a || !b) { this.err = _t('A+B together: first choose an output for A and one for B'); Dual.stop(); }
       else {
         await out(a, 'A');
         if (this.last !== pos) return; // the selector moved on meanwhile
         const e = a.uid === b.uid ? (Dual.stop(), '') : await Dual.start(b);
-        if (e) this.err = 'A+B gleichzeitig: ' + b.name + ' – ' + e;
+        if (e) this.err = _t('A+B together: ') + b.name + ' – ' + e;
       }
     } else await out(d, this.LABEL[pos]);
     if (this.err) console.warn(this.err);
@@ -279,15 +279,15 @@ const makeSink = () => ({
   dest: null, el: null, dev: null,
   attach(ctx, from) { this.ctx = ctx; this.from = from; },
   async start(dev) { // the error text, or '' when it plays
-    if (!this.from) return 'Ton noch nicht bereit';
+    if (!this.from) return _t('Sound not ready yet');
     if (this.dev && this.dev.uid === dev.uid && this.el) return '';
     const outs = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'audiooutput' && x.deviceId !== 'default');
     const m = outs.find(x => x.label === dev.name || x.label.startsWith(dev.name + ' (')) || outs.find(x => x.label.startsWith(dev.name));
-    if (!m) return 'Gerät nicht gefunden';
+    if (!m) return _t('Device not found');
     if (!this.dest) { this.dest = this.ctx.createMediaStreamDestination(); this.from.connect(this.dest); }
     const el = this.el || (this.el = new Audio());
     el.srcObject = this.dest.stream;
-    try { await el.setSinkId(m.deviceId); await el.play(); } catch (e) { this.stop(); return e.message || 'Wiedergabe abgelehnt'; }
+    try { await el.setSinkId(m.deviceId); await el.play(); } catch (e) { this.stop(); return e.message || _t('Playback refused'); }
     this.dev = dev; return '';
   },
   stop() {

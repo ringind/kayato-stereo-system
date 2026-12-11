@@ -15,7 +15,7 @@ async T => {
       recent: l.slice(0, 3).map(r => ({ label: r.name, action() {} })) });
     await T.w(50);
     const rows = [...m.querySelectorAll('.srch-list > *')].map(e => e.textContent);
-    T.check('Zuletzt gewählt steht oben', rows[0] === 'Zuletzt gewählt' && rows[1] === 'Test-Album 5', rows.slice(0, 3).join(' | '));
+    T.check('Zuletzt gewählt steht oben', rows[0] === _t('Recently chosen') && rows[1] === 'Test-Album 5', rows.slice(0, 3).join(' | '));
     closePop();
     // a file choice keeps its files: the keys are in the stored list, so Media.prune leaves them in IndexedDB
     LT.addRecent('file', { id: 'file:x|file:y', name: 'x …', keys: [{ key: 'file:x', title: 'x' }, { key: 'file:y', title: 'y' }] });
@@ -34,11 +34,11 @@ async T => {
     const sp = Recent.sp({ name: 'Album X', artist: 'Band', ref: { kind: 'album', id: 'abc', name: 'Album X' } });
     T.check('Spotify-Eintrag mit Quelle', sp.id === 'sp:album:abc' && sp.ref.id === 'abc' && /Band/.test(sp.sub), JSON.stringify(sp));
     const fe = Recent.files([{ key: 'file:a', title: 'A', buf: {} }, { key: 'file:b', title: 'B' }]);
-    T.check('Datei-Eintrag ohne Audiodaten', fe.files.length === 2 && !('buf' in fe.files[0]) && fe.sub === '2 Dateien · B', fe.sub);
+    T.check('Datei-Eintrag ohne Audiodaten', fe.files.length === 2 && !('buf' in fe.files[0]) && fe.sub === _t.n(2, '{n} file', '{n} files') + ' · B', fe.sub);
     T.check('Leere Liste: keine Überschrift', Recent.rows('tt', () => {}).length === 0);
     const m = menu(document.body, 'Test', [...Recent.rows('cd', () => {}), { label: 'Neu …', action() {} }]);
     const rows = [...m.children].map(e => e.textContent);
-    T.check('Menü: „Zuletzt gewählt“ oben, dann „Neu“', rows.includes('Zuletzt gewählt') && rows.indexOf('Zuletzt gewählt') < rows.indexOf('Neu') && rows.indexOf('Neu') < rows.indexOf('Neu …'), rows.slice(0, 4).join(' | '));
+    T.check('Menü: „Zuletzt gewählt“ oben, dann „Neu“', rows.includes(_t('Recently chosen')) && rows.indexOf(_t('Recently chosen')) < rows.indexOf(_t('New')) && rows.indexOf(_t('New')) < rows.indexOf('Neu …'), rows.slice(0, 4).join(' | '));
     closePop();
     T.check('N-737 merkt Alben', (NP.remember({ name: 'Album Y', ref: { kind: 'album', id: 'y', name: 'Album Y' }, tracks: [] }), Recent.list('np.album')[0].id === 'sp:album:y'));
     T.check('N-737: Verlauf RECENT zählt nicht', (NP.remember({ name: 'Zuletzt gehört', ref: { kind: 'recent' }, tracks: [] }), !Recent.list('np.recent').length));

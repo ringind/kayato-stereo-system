@@ -20,7 +20,7 @@ func fail(_ msg: String, _ code: OSStatus = 0) -> Never { log(["ev": "err", "msg
 let args = CommandLine.arguments
 var root: pid_t = 0
 if let i = args.firstIndex(of: "--exclude-tree"), i + 1 < args.count { root = pid_t(args[i + 1]) ?? 0 }
-if root <= 1 { fail("--exclude-tree <pid> fehlt") }
+if root <= 1 { fail("--exclude-tree <pid> missing") }
 let SYS = AudioObjectID(kAudioObjectSystemObject)
 
 func addr(_ sel: AudioObjectPropertySelector) -> AudioObjectPropertyAddress {
@@ -90,12 +90,12 @@ final class Engine {
     d.uuid = UUID(); d.muteBehavior = .muted; d.isPrivate = true; d.name = "KAYATO Stereo System"
     var t = AudioObjectID(0)
     var e = AudioHardwareCreateProcessTap(d, &t)
-    if e != noErr { fail("Abgriff nicht möglich", e) }
+    if e != noErr { fail("Tap not possible", e) }
     tap = t
     outDev = read(SYS, kAudioHardwarePropertyDefaultOutputDevice, AudioObjectID(0))
-    guard let uid = readString(outDev, kAudioDevicePropertyDeviceUID) else { fail("kein Ausgabegerät") }
+    guard let uid = readString(outDev, kAudioDevicePropertyDeviceUID) else { fail("no output device") }
     let fmt: AudioStreamBasicDescription = read(tap, kAudioTapPropertyFormat, AudioStreamBasicDescription())
-    if fmt.mFormatFlags & kAudioFormatFlagIsFloat == 0 || fmt.mBitsPerChannel != 32 { fail("unerwartetes Format \(fmt.mFormatFlags)/\(fmt.mBitsPerChannel)") }
+    if fmt.mFormatFlags & kAudioFormatFlagIsFloat == 0 || fmt.mBitsPerChannel != 32 { fail("unexpected format \(fmt.mFormatFlags)/\(fmt.mBitsPerChannel)") }
     let desc: [String: Any] = [
       kAudioAggregateDeviceNameKey: "KAYATO Stereo System",
       kAudioAggregateDeviceUIDKey: UUID().uuidString,
@@ -108,12 +108,12 @@ final class Engine {
     ]
     var a = AudioObjectID(0)
     e = AudioHardwareCreateAggregateDevice(desc as CFDictionary, &a)
-    if e != noErr { fail("Hilfsgerät nicht möglich", e) }
+    if e != noErr { fail("Aggregate device not possible", e) }
     agg = a
     e = AudioDeviceCreateIOProcIDWithBlock(&proc, agg, io) { [weak self] _, inData, _, _, _ in self?.got(inData) }
-    if e != noErr { fail("Tonverarbeitung nicht möglich", e) }
+    if e != noErr { fail("Audio processing not possible", e) }
     e = AudioDeviceStart(agg, proc)
-    if e != noErr { fail("Start nicht möglich", e) }
+    if e != noErr { fail("Start not possible", e) }
     // the tap's own format may name another rate than the device it runs on: what arrives is the aggregate device's clock
     let devRate: Float64 = read(agg, kAudioDevicePropertyNominalSampleRate, Float64(0))
     rate = devRate > 0 ? devRate : fmt.mSampleRate
@@ -164,7 +164,7 @@ if let tcc = dlopen("/System/Library/PrivateFrameworks/TCC.framework/Versions/A/
     unsafeBitCast(req, to: RequestFn.self)(service, nil) { granted in ok = granted; sem.signal() }
     sem.wait(); st = ok ? 0 : 1
   }
-  if st != 0 { fail("Erlaubnis fehlt") }
+  if st != 0 { fail("Permission missing") }
 }
 
 let eng = Engine()
@@ -175,7 +175,7 @@ for _ in 0..<60 {
   if !own.isEmpty { break }
   usleep(50_000)
 }
-if own.isEmpty { fail("eigener Ton nicht gefunden") }
+if own.isEmpty { fail("own sound not found") }
 eng.start(own)
 
 // keep the exclusion current (the overlay may start more audio processes). A new output device needs no new tap:

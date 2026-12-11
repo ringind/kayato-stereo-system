@@ -108,13 +108,13 @@ var YTW = { // var: the video window reaches it as opener.YTW
       try {
         const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id));
         if (r.ok) { const j = await r.json(); v.title = j.title || v.title; v.channel = j.author_name || ''; }
-        else if (r.status === 401 || r.status === 403) v.channel = 'nicht einbettbar';
-        else if (r.status === 404 || r.status === 400) v.channel = 'nicht gefunden';
+        else if (r.status === 401 || r.status === 403) v.channel = _t('not embeddable');
+        else if (r.status === 404 || r.status === 400) v.channel = _t('not found');
       } catch (e) {}
       return [v];
     }
     const k = this.key();
-    if (!k) throw new Error('Suche nur mit API-Schlüssel (unten einrichten); ein Link geht immer');
+    if (!k) throw new Error(_t('Search only with an API key (set up below); a link always works'));
     const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(k);
     const r = await fetch(u), j = await r.json();
     if (!r.ok) throw new Error((j.error && j.error.message || 'HTTP ' + r.status).replace(/<[^>]+>/g, ''));

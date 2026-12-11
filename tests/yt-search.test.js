@@ -13,7 +13,7 @@ async T => {
     const u = ytSearch('Thunderstruck – AC/DC');
     T.check('Suche öffnet YouTube mit der Anfrage', u === 'https://www.youtube.com/results?search_query=Thunderstruck%20AC%2FDC' && opened.at(-1) === u, opened.at(-1));
     const n0 = opened.length; ytSearch('');
-    T.check('Ohne Titel: nichts geöffnet, Hinweis', opened.length === n0 && /kein Titel/i.test($('#notice').textContent));
+    T.check('Ohne Titel: nichts geöffnet, Hinweis', opened.length === n0 && $('#notice').textContent.includes(_t('YT SEARCH: no track is playing')));
     // the turntable: the track under the needle, with the record's artist
     const lp = TT.spLP({ name: 'Back in Black', artist: 'AC/DC', tracks: [['Hells Bells', 312], ['Shoot to Thrill', 317], ['What Do You Do for Money Honey', 215]].map(([title, dur], i) => ({ title, dur, uri: 'x' + i })) });
     TT.rec = lp; TT.auto = null; TT.lift = TT.liftT = 0; const s = lp.sides.A.segs[1]; TT.t = s.start + 20; TT.theta = TT.thetaOf(TT.rOf(TT.t));

@@ -202,6 +202,8 @@ html:not([data-finish]) #ttCue.r i { left: 39%; }
 .notes .lead { color: #a9a7a2; padding-right: 44px; }
 .notes section[style] { grid-column: auto !important; }
 @media (prefers-reduced-motion: reduce) { .notes, .notes[hidden] { transition: none; } }
+.notes .nl { display: grid; align-content: start; gap: 18px; }
+html[lang="de"] .notes .nl[lang="en"], html:not([lang="de"]) .notes .nl[lang="de"] { display: none; }
 .notes h2 { font-size: 17px; margin: 0 0 4px; color: #f1c66d; }
 .notes p, .notes li { color: #c9c7c2; font-size: 15px; margin: 0; }
 .notes ul { margin: 0; padding-left: 18px; }
@@ -436,6 +438,7 @@ html[data-finish] .dolby b { border-color: var(--print); color: var(--print); } 
 .pop .finrow .fin-black { background: linear-gradient(#2a2a2d, #121214); color: #ddb866; }
 .pop .finrow .fin-silver { background: linear-gradient(#ececea, #b5b5b2); color: #111; }
 .pop .finrow .fin-gold { background: linear-gradient(#efe2bf, #bba674); color: #1d160a; }
+.pop .finrow .fin.lang { min-height: 34px; background: linear-gradient(#333336, #1d1d20); color: #e6e4df; font-weight: 500; }
 .pop .finrow button.fin:hover { background-color: transparent; filter: brightness(1.08); }
 .pop .finrow button.fin[aria-checked="true"] { border-color: #f0c46a; }
 html[data-finish] { --subbg: linear-gradient(180deg, var(--ml), var(--mm)); } /* A-676 lower panel: a step darker than the front */

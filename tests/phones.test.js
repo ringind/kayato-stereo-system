@@ -12,7 +12,7 @@ async T => {
     T.check('Mit Kopfhörer-Ausgabe: PHONES auf den Kopfhörer-Bus', CD.ph._to === Phones.bus && Deck.ph._to === Phones.bus);
     T.check('PHONES nicht eingesteckt: Ausgabe läuft nicht', !Phones.sink.el && !Phones.err);
     CD.cfg.phones = true; CD.applyPhones(); for (let i = 0; i < 40 && !Phones.err; i++) await T.w(50); // the device list may take a moment
-    T.check('Eingesteckt, Gerät fehlt: Meldung', CD.power ? /Kein solches Gerät – Gerät nicht gefunden/.test(Phones.err) : true, Phones.err);
+    T.check('Eingesteckt, Gerät fehlt: Meldung', CD.power ? Phones.err.includes('Kein solches Gerät – ' + _t('Device not found')) : true, Phones.err);
     T.check('Gespeichert', JSON.parse(localStorage.getItem('kayato.phonesOut')).uid === 'test-uid');
     // a real output of the Mac (only the stack's own silence or a stopped unit plays there for a moment)
     const r = MacOut.avail ? await MacOut.list() : { devices: [] }, d = (r.devices || []).find(x => x.uid !== r.current) || (r.devices || [])[0];

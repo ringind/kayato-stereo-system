@@ -91,11 +91,11 @@ const LT = {
     const k = this.key(this.track()); if (!k) return;
     const r = this.keys[k] || (this.keys[k] = this.snap());
     r.mem = r.mem || [null, null, null, null]; r.mem[i] = this.snap(); store.set('ltPitch', this.keys);
-    A.click(null, .08); this.say('MEM ' + (i + 1) + ' GESPEICHERT');
+    A.click(null, .08); this.say('MEM ' + (i + 1) + ' STORED');
   },
   memLoad(i) {
     const m = this.mems()[i]; if (!this.track()) return;
-    if (!m) { this.say('MEM ' + (i + 1) + ' LEER'); return; }
+    if (!m) { this.say('MEM ' + (i + 1) + ' EMPTY'); return; }
     this.dropCap(); this.setAll(m); this.save();
     if (this.playing) { const s = this.st; if (s.loop) this.seek(s.a); else if (this.isFile(this.track())) this.filePlay(this.pos()); }
     this.apply(); this.say('MEM ' + (i + 1));
@@ -103,7 +103,7 @@ const LT = {
   say(t) { this.note = { t, at: performance.now() }; this.ui(); },
   setPitch(semi, cents) {
     if (this.isYt(this.track()) && (semi || cents)) { // the video's sound stays YouTube's own
-      this.k.semi.set(6, false); this.k.cents.set(0, false); semi = cents = 0; this.say('KEY: BEI YOUTUBE NICHT MÖGLICH');
+      this.k.semi.set(6, false); this.k.cents.set(0, false); semi = cents = 0; this.say('KEY: NOT WITH YOUTUBE');
     }
     this.semi = semi; this.cents = cents; this.remember();
     this.apply(); this.ui();
@@ -246,7 +246,7 @@ const LT = {
   begin(from) { // the title now on starts here: a file from its buffer, a video in its window
     const t = this.track();
     if (this.playing && this.isFile(t)) this.filePlay(from); else this.fileStop();
-    if (this.isYt(t)) { if (!YTW.show(t.yt, from, this.playing)) { this.playing = false; this.say('POPUP ERLAUBEN'); } }
+    if (this.isYt(t)) { if (!YTW.show(t.yt, from, this.playing)) { this.playing = false; this.say('ALLOW POPUP'); } }
     else if (YTW.id) YTW.pause();
   },
   // the whole list: the playing title marked, remembered pitch shown, a click plays that title
@@ -255,7 +255,7 @@ const LT = {
     if (!this.st.power) return;
     if (!l) { this.load('playlist'); return; }
     const sg = v => (v > 0 ? '+' : '−') + Math.abs(v);
-    listMenu($('#ltShow'), l.name + ' · ' + l.tracks.length + ' Titel', l.tracks.map((t, i) => {
+    listMenu($('#ltShow'), l.name + ' · ' + _t.n(l.tracks.length, '{n} track', '{n} tracks'), l.tracks.map((t, i) => {
       const k = this.keys[this.key(t)] || {}, x = [];
       if (k.semi || k.cents) x.push('KEY ' + (k.semi ? sg(k.semi) : '±0') + (k.cents ? ' ' + sg(k.cents) + ' Cent' : ''));
       if (k.a != null) x.push('LOOP ' + fmtTime(k.a) + (k.b != null ? '–' + fmtTime(k.b) : ''));
@@ -263,7 +263,7 @@ const LT = {
       if (k.mem && k.mem.some(Boolean)) x.push('MEM ' + k.mem.map((m, j) => m ? j + 1 : '').filter(Boolean).join(' '));
       return { label: (i === this.st.idx ? '▶ ' : '') + (i + 1) + '. ' + t.title,
         sub: [fmtTime(t.dur), ...x].join(' · '), action: () => this.go(i) };
-    }), this.st.idx, [{ label: 'Liste im eigenen Fenster ⧉', sub: 'bleibt neben der Anlage offen, Größe frei (auch: LIST lang drücken)', action: () => this.listWin() }]);
+    }), this.st.idx, [{ label: _t('List in a window of its own ⧉'), sub: _t('stays open beside the stack, any size (also: hold LIST)'), action: () => this.listWin() }]);
   },
   // the list in a window of its own (list.html, FR-18): beside the stack, freely sized, the player stays in use
   listWin() {
@@ -325,46 +325,46 @@ const LT = {
     A.init();
     const rc = this.recent.file || [];
     if (!rc.length) { this.filesPick(); return; }
-    const n = l => l.length + (l.length > 1 ? ' Dateien' : ' Datei');
-    searchMenu($('#ltFiles'), 'Eigene Dateien', {
-      ownTitle: 'Neu', placeholder: 'Titel suchen',
+    const n = l => _t.n(l.length, '{n} file', '{n} files');
+    searchMenu($('#ltFiles'), _t('Own files'), {
+      ownTitle: _t('New'), placeholder: _t('Search for a title'),
       recent: rc.map(r => ({ label: r.name, sub: n(r.keys) + (r.keys.length > 1 ? ' · ' + r.keys.slice(1, 3).map(k => k.title).join(', ') + (r.keys.length > 3 ? ' …' : '') : ''), action: () => this.filesAgain(r) })),
-      load: () => Promise.resolve([{ label: 'Dateien wählen …', sub: 'MP3, WAV, OGG … (mehrere wählbar)', action: () => this.filesPick() }])
+      load: () => Promise.resolve([{ label: _t('Choose files …'), sub: _t('MP3, WAV, OGG … (several at once)'), action: () => this.filesPick() }])
     });
   },
   async filesPick() {
     const f = await pickFiles(true); if (!f.length) return;
-    this.msg = 'LADE ' + f.length + ' DATEI' + (f.length > 1 ? 'EN' : ''); this.ui();
+    this.msg = 'LOADING ' + f.length + ' FILE' + (f.length > 1 ? 'S' : ''); this.ui();
     const t = await decodeFiles(f); this.msg = null;
-    if (t.length) { t.forEach(x => Media.put(x.key, x.file)); this.pending = null; this.fileRecent(t); this.use({ name: 'Eigene Dateien', files: true, kind: 'file', tracks: t }); } else this.ui();
+    if (t.length) { t.forEach(x => Media.put(x.key, x.file)); this.pending = null; this.fileRecent(t); this.use({ name: 'MY FILES', files: true, kind: 'file', tracks: t }); } else this.ui();
   },
   fileRecent(t) { const keys = t.map(({ key, title, artist }) => ({ key, title, artist })); this.addRecent('file', { id: keys.map(k => k.key).join('|'), name: t[0].title + (t.length > 1 ? ' …' : ''), keys }); },
   async filesAgain(r) {
-    this.msg = 'LADE ' + r.keys.length + ' DATEI' + (r.keys.length > 1 ? 'EN' : ''); this.ui();
+    this.msg = 'LOADING ' + r.keys.length + ' FILE' + (r.keys.length > 1 ? 'S' : ''); this.ui();
     const t = await Media.files(r.keys); this.msg = null;
     if (!t.length) { this.recent.file = this.recent.file.filter(x => x.id !== r.id); store.set('ltRecent', this.recent); this.ui(); return; } // the files are gone
-    this.fileRecent(t); this.use({ name: 'Eigene Dateien', files: true, kind: 'file', tracks: t });
+    this.fileRecent(t); this.use({ name: 'MY FILES', files: true, kind: 'file', tracks: t });
   },
   // YOUTUBE: a pasted link, the favourites (☆/★ on every row) or a search (with the user's own API key)
   ytPick() {
     if (!this.st.power) return;
     const sub = v => [v.dur ? fmtTime(v.dur) : '', v.channel || '', v.link ? 'Link' : ''].filter(Boolean).join(' · ');
     const item = (v, label) => ({ label: label || v.title || v.yt, sub: sub(v), action: () => this.ytUse(v), star: { on: YTW.isFav(v.yt), toggle: () => YTW.toggleFav(v) } });
-    const t = this.track(), cur = this.isYt(t) && !YTW.isFav(t.yt) ? [item(t, 'Läuft: ' + (t.title || t.yt))] : null;
+    const t = this.track(), cur = this.isYt(t) && !YTW.isFav(t.yt) ? [item(t, _t('Playing: ') + (t.title || t.yt))] : null;
     const k = YTW.key();
-    searchMenu($('#ltYt'), 'YouTube-Video', {
-      ownTitle: 'Favoriten', searchTitle: 'YouTube', placeholder: k ? 'YouTube-Link einfügen oder suchen' : 'YouTube-Link einfügen',
+    searchMenu($('#ltYt'), _t('YouTube video'), {
+      ownTitle: _t('Favourites'), searchTitle: 'YouTube', placeholder: k ? _t('Paste a YouTube link or search') : _t('Paste a YouTube link'),
       load: () => Promise.resolve(YTW.favs.map(v => item(v))), top: cur, recent: (this.recent.yt || []).map(r => item(r.v)),
       search: q => YTW.search(q).then(l => l.map(v => item(v))),
-      foot: [{ label: k ? 'YouTube-Suche: API-Schlüssel ändern' : 'YouTube-Suche einrichten …', sub: 'eigener Schlüssel für die YouTube Data API v3 (Google Cloud); ohne Schlüssel: Link einfügen',
-        action: () => ask($('#ltYt'), 'YouTube-API-Schlüssel (leer: keiner)', k, 80, v => store.set('ytKey', v), true) }]
+      foot: [{ label: k ? _t('YouTube search: change the API key') : _t('Set up YouTube search …'), sub: _t('your own key for the YouTube Data API v3 (Google Cloud); without a key: paste a link'),
+        action: () => ask($('#ltYt'), _t('YouTube API key (empty: none)'), k, 80, v => store.set('ytKey', v), true) }]
     });
   },
   ytUse(v) { // a favourite plays within the favourites (◀◀ ▶▶ step through them), anything else on its own
     A.init();
     this.addRecent('yt', { id: v.yt, v: { yt: v.yt, title: /^Video /.test(v.title || '') ? '' : v.title || '', dur: v.dur || 0, channel: v.channel || '' } });
     const i = YTW.favs.findIndex(f => f.yt === v.yt);
-    if (i >= 0) this.use({ name: 'YouTube-Favoriten', kind: 'yt', tracks: YTW.favs.map(f => ({ ...f })) }, i);
+    if (i >= 0) this.use({ name: 'YouTube favourites', kind: 'yt', tracks: YTW.favs.map(f => ({ ...f })) }, i);
     else this.use({ name: 'YouTube', kind: 'yt', tracks: [{ yt: v.yt, title: /^Video /.test(v.title) ? '' : v.title, dur: v.dur || 0 }] });
   },
   ytInfo() { // title and length from the player
@@ -383,7 +383,7 @@ const LT = {
     else if (d === 1 && !this.playing) { this.playing = true; this.ui(); }
     else if (d === 2 && this.playing && performance.now() > this.jumpUntil) { this.p = this.pos(); this.playing = false; this.ui(); }
     else if (d === 0 && this.playing) this.step(1, true);
-    else if (d === -2) { this.playing = false; this.say(YTW.err === 101 || YTW.err === 150 ? 'VIDEO NICHT EINBETTBAR' : 'VIDEO NICHT VERFÜGBAR'); }
+    else if (d === -2) { this.playing = false; this.say(YTW.err === 101 || YTW.err === 150 ? 'VIDEO NOT EMBEDDABLE' : 'VIDEO NOT AVAILABLE'); }
     else if (d === -3 && this.playing) { this.p = this.pos(); this.playing = false; this.ui(); }
   },
   cueIn() {
@@ -393,7 +393,7 @@ const LT = {
     this.save(); if (this.playing && this.isFile(this.track()) && this.fb.loop) this.filePlay(this.pos()); this.ui();
   },
   cueOut() {
-    const s = this.st; if (s.a == null) { this.say('CUE IN ZUERST'); return; } // IN first
+    const s = this.st; if (s.a == null) { this.say('CUE IN FIRST'); return; } // IN first
     const p = Math.round(this.pos() * 100) / 100; if (p <= s.a + .2) return;
     s.b = p; s.loop = true; this.save();
     if (this.playing) this.seek(s.a);
@@ -422,15 +422,15 @@ const LT = {
     const f = x => fmtTime(x) + '.' + Math.floor((x % 1) * 10);
     $('#ltTrack').textContent = t ? String(s.idx + 1).padStart(2, '0') : '--';
     $('#ltTime').textContent = t ? fmtTime(p).padStart(5, ' ') : '-:--';
-    $('#ltTitle').textContent = this.msg || (t ? t.title || (this.isYt(t) ? 'VIDEO ' + t.yt : '') : (on ? 'QUELLE WÄHLEN' : ''));
-    $('#ltList').textContent = s.list ? s.list.name + (s.list.artist ? ' · ' + s.list.artist : '') + ' · ' + s.list.tracks.length + (s.list.kind === 'yt' ? ' VIDEO' + (s.list.tracks.length > 1 ? 'S' : '') : ' TITEL') : 'SPOTIFY · DATEIEN · YOUTUBE';
+    $('#ltTitle').textContent = this.msg || (t ? t.title || (this.isYt(t) ? 'VIDEO ' + t.yt : '') : (on ? 'SELECT SOURCE' : ''));
+    $('#ltList').textContent = s.list ? s.list.name + (s.list.artist ? ' · ' + s.list.artist : '') + ' · ' + s.list.tracks.length + (s.list.kind === 'yt' ? ' VIDEO' + (s.list.tracks.length > 1 ? 'S' : '') : ' TRACKS') : 'SPOTIFY · FILES · YOUTUBE';
     $('#ltA').textContent = s.a != null ? 'IN ' + f(s.a) : 'IN -:--.-';
     $('#ltB').textContent = s.b != null ? 'OUT ' + f(s.b) : 'OUT -:--.-';
     const sg = (v, u) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + u;
     const yt = this.isYt(t), spotNoTap = this.isSp(t) && this.semi + this.cents && !(typeof Mac !== 'undefined' && Mac.active);
     const sp = this.isSp(t), mac = typeof Mac !== 'undefined' && Mac.active, slow = s.slow;
-    const note = spotNoTap || (slow && sp && !mac) ? 'NUR MIT MAC-TON' : slow && sp && !(s.loop && s.a != null && s.b != null) ? 'SLOW: LOOP SETZEN'
-      : this.cap && this.cap.phase === 'rec' ? 'LOOP WIRD GELERNT' : t && (this.semi || this.cents) ? 'GEMERKT' : yt && YTW.id === t.yt && !YTW.alive() ? 'FENSTER ZU' : '';
+    const note = spotNoTap || (slow && sp && !mac) ? 'MAC SOUND ONLY' : slow && sp && !(s.loop && s.a != null && s.b != null) ? 'SLOW: SET A LOOP'
+      : this.cap && this.cap.phase === 'rec' ? 'LEARNING LOOP' : t && (this.semi || this.cents) ? 'REMEMBERED' : yt && YTW.id === t.yt && !YTW.alive() ? 'WINDOW CLOSED' : '';
     const tempo = yt ? (YTW.player() ? YTW.rate : 1) : s.speed; // YouTube may round the speed: shown as it plays
     const nt = this.note && performance.now() - this.note.at < 2000 ? this.note.t : '';
     $('#ltKey').textContent = 'KEY ' + sg(this.semi, '') + '  FINE ' + sg(this.cents, ' CENT') + (slow || (yt && Math.abs(tempo - 1) > .01) ? '  TEMPO ' + Math.round(tempo * 100) + '%' : '') + (nt || note ? '  · ' + (nt || note) : '');
@@ -488,7 +488,7 @@ const LT = {
     // KEY: whole semitones ±6; FINE: cents ±50 (wheel/arrows 1 cent, dragging with Shift ten times finer)
     const sg = v => v > 0 ? '+' : v < 0 ? '−' : '±';
     this.k = {
-      semi: Knob($('#ltSemi'), { steps: 13, value: 6, def: 6, onChange: v => this.setPitch(v - 6, this.cents), fmt: v => 'KEY ' + sg(v - 6) + Math.abs(v - 6) + ' Halbtöne' }),
+      semi: Knob($('#ltSemi'), { steps: 13, value: 6, def: 6, onChange: v => this.setPitch(v - 6, this.cents), fmt: v => 'KEY ' + sg(v - 6) + Math.abs(v - 6) + _t(' semitones') }),
       cents: Knob($('#ltCents'), { min: -50, max: 50, value: 0, def: 0, detent: 0, detentW: .5, step: 1, sens: 400, onChange: v => this.setPitch(this.semi, Math.round(v)), fmt: v => 'FINE ' + sg(v) + Math.abs(Math.round(v)) + ' Cent' })
     };
     this.k.speed = Knob($('#ltSpeed'), { steps: 11, value: Math.round((this.st.speed - .5) / .05), def: 5, onChange: v => this.setSpeed(Math.round(50 + v * 5) / 100), fmt: v => 'TEMPO ' + (50 + v * 5) + ' %' });

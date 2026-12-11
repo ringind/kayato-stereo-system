@@ -1,18 +1,23 @@
-# Dokumentation
+# Documentation
 
-| Dokument | Frage, die es beantwortet |
+**English** · [Deutsch](de/README.md)
+
+| Document | Question it answers |
 |---|---|
-| [status.md](status.md) | Wo steht die Arbeit gerade, was ist offen? |
-| [requirements.md](requirements.md) | Was muss die App können, und wie wird das geprüft? |
-| [architecture.md](architecture.md) | Woraus besteht sie, wie läuft sie, welche Schnittstellen hat sie? |
-| [adr/](adr/README.md) | Warum wurde etwas so entschieden? |
-| [design-system.md](design-system.md) | Wie sieht die App aus: Farben, Schriften, Bauteile, Regeln? |
-| [faq.md](faq.md) | Etwas geht nicht: Was hilft bei Freigaben, Spotify, AUX und IR-Steuerung? |
-| [permissions.md](permissions.md) | Welche macOS-Berechtigungen braucht sie, und wie erteilt man sie? |
-| [development.md](development.md) | Wie baut, testet und veröffentlicht man sie? |
-| [ir-steuerung.md](ir-steuerung.md) | Wie steuert die App Pioneer- und Logitech-Geräte per IR über Home Assistant? |
-| [ai-development.md](ai-development.md) | Nach welchen Regeln wird mit KI-Unterstützung entwickelt? |
-| [images/](images/) | Bildschirmfotos für README und Doku (erfundene Testplatte, keine echten Konten) |
+| [status.md](status.md) | Where does the work stand, what is open? |
+| [requirements.md](requirements.md) | What must the app do, and how is that checked? |
+| [architecture.md](architecture.md) | What is it made of, how does it run, which interfaces does it have? |
+| [adr/](adr/README.md) | Why was something decided this way? |
+| [design-system.md](design-system.md) | What does the app look like: colours, fonts, parts, rules? |
+| [faq.md](faq.md) | Something does not work: what helps with permissions, Spotify, AUX and IR control? |
+| [permissions.md](permissions.md) | Which macOS permissions does it need, and how are they granted? |
+| [development.md](development.md) | How is it built, tested and released? |
+| [ir-control.md](ir-control.md) | How does the app control Pioneer and Logitech units by IR via Home Assistant? |
+| [ai-development.md](ai-development.md) | By which rules is it developed with AI assistance? |
+| [images/](images/) | screenshots for README and docs (invented test record, no real accounts) |
 
-Mitmachen und eigene Geräte: [../CONTRIBUTING.md](../CONTRIBUTING.md) · Änderungen je Version: [../CHANGELOG.md](../CHANGELOG.md) ·
-Regeln für KI-Assistenten: [../AGENTS.md](../AGENTS.md), ihre Skills: `../.claude/skills/`
+English is the main language of the documentation. The German versions in [de/](de/README.md) are kept in step with
+it; if they differ, the English text applies.
+
+Contributing and units of your own: [../CONTRIBUTING.md](../CONTRIBUTING.md) · changes per version: [../CHANGELOG.md](../CHANGELOG.md) ·
+rules for AI assistants: [../AGENTS.md](../AGENTS.md), their skills: `../.claude/skills/`

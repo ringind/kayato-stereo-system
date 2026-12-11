@@ -54,15 +54,15 @@ const Mac = {
     } else if (d.ev === 'exit') {
       this.active = false;
       if (this.running) {
-        this.running = false; this.err = d.msg || 'Abgriff beendet'; this.errT = performance.now();
+        this.running = false; this.err = d.msg ? _t(d.msg) : _t('Capture ended'); this.errT = performance.now();
         if (/Erlaubnis|Abgriff nicht/.test(this.err)) { this.st.on = false; this.save(); this.hint(); } // no endless retries: on again under ⚙ Einstellungen
       }
     }
   },
   hint() {
-    menu($('#ampVol'), 'Mac-Ton: macOS-Erlaubnis fehlt', [
-      { label: 'Systemeinstellungen öffnen', sub: '„Bildschirm- & Systemaudioaufnahme“ → unten bei „Nur Systemaudioaufnahme“ „KAYATO Stereo System“ einschalten, dann unter ⚙ Einstellungen den Mac-Ton wieder einschalten', action: () => window.kayato.sysSettings() },
-      { label: 'Später', sub: 'der Mac spielt bis dahin wie gewohnt, am Verstärker vorbei', action: () => {} }
+    menu($('#ampVol'), _t('Mac sound: macOS permission missing'), [
+      { label: _t('Open System Settings'), sub: _t('“Screen & System Audio Recording” → at the bottom under “System Audio Recording Only” turn on “KAYATO Stereo System”, then turn Mac sound on again under ⚙ Settings'), action: () => window.kayato.sysSettings() },
+      { label: _t('Later'), sub: _t('until then the Mac plays as usual, bypassing the amp'), action: () => {} }
     ]);
   },
   setOn(v) { this.st.on = v; this.save(); if (!v && this.running) this.stop(); }

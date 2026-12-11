@@ -3,5 +3,5 @@
 import { connect } from './page.mjs';
 const p = await connect();
 try { console.log(JSON.stringify(await p.evaluate(process.argv[2] || 'document.title'), null, 1)); }
-catch (e) { console.error('Fehler:', e.message); process.exitCode = 1; }
+catch (e) { console.error('Error:', e.message); process.exitCode = 1; }
 p.close();

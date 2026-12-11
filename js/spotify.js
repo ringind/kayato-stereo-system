@@ -14,11 +14,11 @@ const SP = {
 
   async login(anchor) {
     if (location.hostname === 'localhost') { // Spotify accepts only the loopback IP as redirect address
-      menu(anchor, 'Spotify-Anmeldung', [{ label: 'Zu http://127.0.0.1:' + location.port + ' wechseln', sub: 'Spotify erlaubt localhost nicht als Rücksprungadresse', action: () => location.href = location.href.replace('//localhost', '//127.0.0.1') }]);
+      menu(anchor, _t('Spotify sign-in'), [{ label: _t('Switch to http://127.0.0.1:{p}', { p: location.port }), sub: _t('Spotify does not allow localhost as a redirect address'), action: () => location.href = location.href.replace('//localhost', '//127.0.0.1') }]);
       return;
     }
     if (!this.cid) {
-      ask(anchor, 'Spotify Client-ID (developer.spotify.com)', '', 64, v => { v = v.trim().toLowerCase(); if (!/^[0-9a-f]{32}$/.test(v)) { popup(anchor, 'Ungültige Client-ID', m => { const p = document.createElement('p'); p.textContent = 'Die Client-ID besteht aus 32 Zeichen 0–9 und a–f.'; m.append(p); }); return; } this.cid = v; store.set('spCid', v); this.share({ cid: v }); this.login(anchor); });
+      ask(anchor, _t('Spotify client ID (developer.spotify.com)'), '', 64, v => { v = v.trim().toLowerCase(); if (!/^[0-9a-f]{32}$/.test(v)) { popup(anchor, _t('Invalid client ID'), m => { const p = document.createElement('p'); p.textContent = _t('The client ID has 32 characters 0–9 and a–f.'); m.append(p); }); return; } this.cid = v; store.set('spCid', v); this.share({ cid: v }); this.login(anchor); });
       return;
     }
     const ver = this.b64(crypto.getRandomValues(new Uint8Array(48)));
@@ -30,7 +30,7 @@ const SP = {
   async token(params) {
     const r = await fetch('https://accounts.spotify.com/api/token', { signal: AbortSignal.timeout(10000), method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: this.cid, ...params }) });
     const j = await r.json();
-    if (!j.access_token) throw new Error(j.error_description || j.error || 'Anmeldung fehlgeschlagen');
+    if (!j.access_token) throw new Error(j.error_description || j.error || _t('Sign-in failed'));
     this.auth = { access: j.access_token, refresh: j.refresh_token || (this.auth && this.auth.refresh), exp: Date.now() + (j.expires_in - 60) * 1000 };
     store.set('spAuth', this.auth); this.share({ auth: this.auth });
   },
@@ -42,7 +42,7 @@ const SP = {
       const d = await this.shared();
       if (d.auth && (!this.auth || d.auth.exp > this.auth.exp)) { this.auth = d.auth; store.set('spAuth', d.auth); }
     }
-    if (!this.auth) throw new Error('nicht angemeldet');
+    if (!this.auth) throw new Error(_t('not signed in'));
     if (Date.now() > this.auth.exp) await this.token({ grant_type: 'refresh_token', refresh_token: this.auth.refresh });
     return this.auth.access;
   },
@@ -50,7 +50,7 @@ const SP = {
     const tok = await this.access(), ac = new AbortController(), t = setTimeout(() => ac.abort(), 10000); // a hung request must not block the player
     let r;
     try { r = await fetch('https://api.spotify.com/v1' + path, { ...opt, signal: ac.signal, headers: { Authorization: 'Bearer ' + tok, ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } }); }
-    catch (e) { throw new Error(e.name === 'AbortError' ? 'Spotify antwortet nicht' : e.message); }
+    catch (e) { throw new Error(e.name === 'AbortError' ? _t('Spotify does not answer') : e.message); }
     finally { clearTimeout(t); }
     if (r.status === 204 || r.status === 202) return null;
     const j = await r.json().catch(() => null);
@@ -66,7 +66,7 @@ const SP = {
   },
   async sdk() { // Web Playback SDK: this browser tab becomes a Spotify Connect device
     if (this.noSdk) throw new Error(this.noSdk);
-    if (!(await this.drm())) { this.noSdk = 'kein Widevine in diesem Browser'; throw new Error(this.noSdk); }
+    if (!(await this.drm())) { this.noSdk = _t('no Widevine in this browser'); throw new Error(this.noSdk); }
     if (this.sdkP) return this.sdkP;
     const p = this.sdkP = new Promise((res, rej) => {
       const go = () => {
@@ -75,19 +75,19 @@ const SP = {
         p.addListener('not_ready', () => { this.device = null; });
         p.addListener('player_state_changed', s => this.onState(s));
         const fail = msg => e => { this.err = msg + (e && e.message ? ': ' + e.message : ''); this.noSdk = this.err; rej(new Error(this.err)); };
-        p.addListener('initialization_error', fail('Browser nicht unterstützt'));
-        p.addListener('authentication_error', fail('Anmeldung abgelaufen'));
-        p.addListener('account_error', fail('Spotify Premium erforderlich'));
+        p.addListener('initialization_error', fail(_t('Browser not supported')));
+        p.addListener('authentication_error', fail(_t('Sign-in expired')));
+        p.addListener('account_error', fail(_t('Spotify Premium required')));
         p.connect();
       };
       if (window.Spotify && window.Spotify.Player) { go(); return; }
       window.onSpotifyWebPlaybackSDKReady = go;
       const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js';
-      s.onerror = () => { this.sdkP = null; rej(new Error('Spotify-Player nicht ladbar')); };
+      s.onerror = () => { this.sdkP = null; rej(new Error(_t('Spotify player cannot load'))); };
       document.head.append(s);
     });
     // a player that never reports back must not block the menus: give up after 8 s and use Spotify Connect
-    const t = new Promise((_, rej) => setTimeout(() => rej(new Error('Spotify-Player antwortet nicht')), 8000));
+    const t = new Promise((_, rej) => setTimeout(() => rej(new Error(_t('Spotify player does not answer'))), 8000));
     return Promise.race([p, t]).catch(e => { if (this.sdkP === p) { this.noSdk = e.message; } throw e; });
   },
   onState(s) {
@@ -100,19 +100,19 @@ const SP = {
 
   // ---- choosing media: returns { name, tracks: [{ title, dur, uri }] } or null
   async ready(anchor) {
-    if (!this.local) { popup(anchor, 'Spotify', m => { const p = document.createElement('p'); p.textContent = 'Der Dienst der App antwortet nicht. Bitte die App beenden und neu starten.'; m.append(p); }); return false; }
+    if (!this.local) { popup(anchor, 'Spotify', m => { const p = document.createElement('p'); p.textContent = _t('The app’s service does not answer. Please quit the app and start it again.'); m.append(p); }); return false; }
     if (!this.auth) { this.login(anchor); return false; }
     try { if (this.player) this.player.activateElement(); await this.sdk(); if (this.player) this.player.activateElement(); this.remote = null; return true; }
-    catch (e) { if (this.noSdk && this.auth) return this.useRemote(anchor); /* useRemote explains itself when no device is found */ popup(anchor, 'Spotify: ' + e.message, m => { const b = document.createElement('button'); b.textContent = 'Neu anmelden'; b.onclick = () => { closePop(); this.logout(); this.login(anchor); }; m.append(b); }); return false; }
+    catch (e) { if (this.noSdk && this.auth) return this.useRemote(anchor); /* useRemote explains itself when no device is found */ popup(anchor, 'Spotify: ' + e.message, m => { const b = document.createElement('button'); b.textContent = _t('Sign in again'); b.onclick = () => { closePop(); this.logout(); this.login(anchor); }; m.append(b); }); return false; }
   },
   async useRemote(anchor) { // no DRM in this browser: steer another Spotify Connect device instead
     let list = [];
     try { list = ((await this.api('/me/player/devices')) || {}).devices || []; } catch (e) {}
     list = list.filter(d => !d.is_restricted);
-    if (!list.length) { popup(anchor, 'Kein Spotify-Gerät gefunden', m => { const p = document.createElement('p'); p.style.maxWidth = '300px'; p.textContent = 'Dieses Fenster kann Spotify nicht selbst abspielen (kein Widevine). Starte die Spotify-App auf dem Mac oder Handy (einmal kurz abspielen, damit sie sich meldet) und wähle den Menüpunkt dann erneut. In Chrome, Safari oder Firefox spielt die Anlage Spotify selbst.'; m.append(p); }); return false; }
+    if (!list.length) { popup(anchor, _t('No Spotify device found'), m => { const p = document.createElement('p'); p.style.maxWidth = '300px'; p.textContent = _t('This window cannot play Spotify itself (no Widevine). Start the Spotify app on the Mac or phone (play something briefly so that it reports in) and choose the menu item again. Also check that the Spotify app is not muted.'); m.append(p); }); return false; }
     const want = this.remote || store.get('spRemote', null), hit = want && (list.find(d => d.id === want.id) || list.find(d => d.name === want.name));
     if (hit) { this.setRemote(hit); return true; }
-    const d = await new Promise(res => menu(anchor, 'Wiedergabe über Spotify Connect', list.map(x => ({ label: x.name, sub: x.type + (x.is_active ? ' · aktiv' : ''), action: () => res(x) }))));
+    const d = await new Promise(res => menu(anchor, _t('Play via Spotify Connect'), list.map(x => ({ label: x.name, sub: x.type + (x.is_active ? _t(' · active') : ''), action: () => res(x) }))));
     this.setRemote(d);
     return true;
   },
@@ -159,9 +159,9 @@ const SP = {
   menu(anchor, title, got, max = 2000) {
     const go = kind => async () => { if (!await this.ready(anchor)) return; const r = await this.pick(anchor, kind, max); if (r && r.tracks.length) got(r, kind); };
     menu(anchor, title, [
-      { label: 'Album…', sub: 'gespeicherte Alben oder Suche', action: go('album') },
-      { label: 'Playlist…', sub: 'eigene Playlists oder Suche', action: go('playlist') },
-      { label: 'Einzelner Titel…', sub: 'Lieblingssongs oder Suche', action: go('track') }
+      { label: _t('Album…'), sub: _t('saved albums or search'), action: go('album') },
+      { label: 'Playlist…', sub: _t('own playlists or search'), action: go('playlist') },
+      { label: _t('Single track…'), sub: _t('liked songs or search'), action: go('track') }
     ]);
   },
   // up to `max` entries of a paged library list
@@ -173,15 +173,15 @@ const SP = {
       const artists = x => (x.artists || []).map(a => a.name).join(', ');
       const cov = x => { const im = (x.album && x.album.images) || []; return (im.find(i => i.width && i.width <= 320) || im[0] || {}).url; }; // a single's sleeve: the song's album picture
       const songItem = x => ({ label: x.name, sub: artists(x) + ' · ' + fmtTime(x.duration_ms / 1000), action: () => done({ name: x.name, artist: artists(x), cover: cov(x), tracks: [this.song(x)], ref: { kind: 'track', id: x.id, name: x.name, sub: artists(x) } }) });
-      const logout = { label: 'Abmelden', sub: 'Spotify-Konto trennen', action: () => { this.logout(); done(null); } };
+      const logout = { label: _t('Sign out'), sub: _t('Disconnect the Spotify account'), action: () => { this.logout(); done(null); } };
       let liked = [];
       const cfg = kind === 'track' ? {
-        ownTitle: 'Meine Lieblingssongs', placeholder: 'Song oder Interpret suchen',
+        ownTitle: _t('My liked songs'), placeholder: _t('Search for a song or artist'),
         load: () => this.all('/me/tracks?limit=50&market=from_token', max).then(l => (liked = l.map(i => i.track).filter(t => t && t.uri && t.is_playable !== false)).map(songItem)),
-        top: [{ label: 'Alle Lieblingssongs als Liste', sub: 'alle gespeicherten Songs nacheinander', action: () => liked.length ? done({ name: 'Lieblingssongs', tracks: liked.map(x => this.song(x)), ref: { kind: 'liked', id: 'liked', name: 'Lieblingssongs', sub: 'alle gespeicherten Songs' } }) : done(null) }],
+        top: [{ label: _t('All liked songs as a list'), sub: _t('all saved songs one after another'), action: () => liked.length ? done({ name: 'LIKED SONGS', tracks: liked.map(x => this.song(x)), ref: { kind: 'liked', id: 'liked', name: 'LIKED SONGS', sub: _t('all saved songs') } }) : done(null) }],
         search: q => this.api('/search?type=track&limit=10&market=from_token&q=' + encodeURIComponent(q)).then(j => ((j.tracks || {}).items || []).filter(x => x && x.is_playable !== false).map(songItem))
       } : {
-        ownTitle: kind === 'album' ? 'Meine gespeicherten Alben' : 'Meine Playlists', placeholder: kind === 'album' ? 'Album oder Interpret suchen' : 'Playlist suchen',
+        ownTitle: kind === 'album' ? _t('My saved albums') : _t('My playlists'), placeholder: kind === 'album' ? _t('Search for an album or artist') : _t('Search for a playlist'),
         load: () => (kind === 'album' ? this.all('/me/albums?limit=50', 200).then(l => l.map(i => i.album)) : this.all('/me/playlists?limit=50', 200)).then(l => l.filter(Boolean).map(a => { const e = this.entry(kind, a); return { label: e.name, sub: e.sub, action: () => open(e) }; })),
         search: q => this.api('/search?type=' + kind + '&limit=10&q=' + encodeURIComponent(q)).then(j => ((j[kind + 's'] || {}).items || []).filter(Boolean).map(a => { const e = this.entry(kind, a); return { label: e.name, sub: e.sub, action: () => open(e) }; }))
       };
@@ -189,7 +189,7 @@ const SP = {
       // an earlier choice again: fetched anew, so the list is as it is now on Spotify
       const again = x => this.byRef({ kind: x.kind, id: x.sid || x.id, name: x.name, sub: x.sub || '' }, max).then(l => done(l.tracks.length ? l : null), fail);
       cfg.recent = (recent || []).map(r => ({ label: r.name, sub: r.sub, action: () => again(r) }));
-      const m = searchMenu(anchor, 'Spotify-' + (kind === 'album' ? 'Album' : kind === 'track' ? 'Song' : 'Playlist') + ' wählen', cfg);
+      const m = searchMenu(anchor, kind === 'album' ? _t('Choose a Spotify album') : kind === 'track' ? _t('Choose a Spotify song') : _t('Choose a Spotify playlist'), cfg);
       // closed without a choice: the caller gets null
       const watch = setInterval(() => { if (curPop !== m) { clearInterval(watch); if (!m._chosen) done(null); } }, 300);
     });
@@ -198,8 +198,8 @@ const SP = {
   async byRef(r, max = 2000) {
     if (r.kind === 'album' || r.kind === 'playlist') return { ...(await this.tracks(r.kind, r.id, r.name, max)), ref: r };
     if (r.kind === 'track') { const x = await this.api('/tracks/' + r.id + '?market=from_token'); const im = (x.album && x.album.images) || []; return { name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), cover: (im.find(i => i.width && i.width <= 320) || im[0] || {}).url, tracks: [this.song(x)], ref: r }; }
-    if (r.kind === 'liked') { const l = await this.all('/me/tracks?limit=50&market=from_token', max); return { name: 'Lieblingssongs', tracks: l.map(i => i.track).filter(t => t && t.uri && t.is_playable !== false).map(t => this.song(t)), ref: r }; }
-    throw new Error('unbekannte Quelle');
+    if (r.kind === 'liked') { const l = await this.all('/me/tracks?limit=50&market=from_token', max); return { name: 'LIKED SONGS', tracks: l.map(i => i.track).filter(t => t && t.uri && t.is_playable !== false).map(t => this.song(t)), ref: r }; }
+    throw new Error(_t('unknown source'));
   },
   // the sleeve of a single song on the PL-333: the single's picture if Spotify has the song as a single (the track's own
   // release, else a single of the first artist with the same name), otherwise null (the caller keeps the album's picture)
@@ -220,7 +220,7 @@ const SP = {
   entry(kind, a) {
     return kind === 'album'
       ? { id: a.id, name: a.name, sub: (a.artists || []).map(x => x.name).join(', ') + (a.release_date ? ' · ' + a.release_date.slice(0, 4) : '') }
-      : { id: a.id, name: a.name, sub: a.owner ? 'von ' + a.owner.display_name : '' };
+      : { id: a.id, name: a.name, sub: a.owner ? _t('by {n}', { n: a.owner.display_name }) : '' };
   },
   async tracks(kind, id, name, max = 150) {
     let out = [];

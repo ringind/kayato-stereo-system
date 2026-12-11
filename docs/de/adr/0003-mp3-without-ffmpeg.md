@@ -19,7 +19,7 @@ Option 3, in einem eigenen `worker_thread` (`desktop/mp3-worker.js`), Paket `@br
 - MP3 spielt überall; „Gespeicherte Aufnahme einlegen“ lädt die Dateien wieder auf eine Kassette.
 - Kein zusätzliches Binärprogramm; der Worker hält den Hauptprozess frei, der auch die Ton-Daten für „Mac-Ton“ weiterreicht (NFR-4).
 - LGPL-3.0 erlaubt die Weitergabe in einer MIT-lizenzierten App: Die Bibliothek liegt unverändert als Quelltext
-  in einem eigenen Ordner des App-Pakets und ist austauschbar; Hinweis in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
+  in einem eigenen Ordner des App-Pakets und ist austauschbar; Hinweis in [THIRD_PARTY_NOTICES.md](../../../THIRD_PARTY_NOTICES.md).
 
 ## Folgen
 - lamejs ist langsamer als natives LAME, schafft 320 kbit/s Stereo aber vielfach schneller als Echtzeit.

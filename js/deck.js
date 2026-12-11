@@ -221,13 +221,13 @@ const Deck = {
     for (const s of this.segs) for (const x of s.titles || []) at.push(Math.max(s.start, x.at));
     at.sort((a, b) => a - b);
     const pts = at.filter((p, i) => !i || p - at[i - 1] > 2), end = p => { const s = this.segs.find(x => p >= x.start - .5 && p < x.start + x.dur); return s ? s.start + s.dur : p; };
-    const cur = this.pos, side = 'Seite ' + this.cass.side;
-    if (!pts.length) { menu($('#dkList'), side + ': keine Aufnahmen', [{ label: 'Diese Seite ist leer', sub: 'REC und PLAY nehmen auf', action: () => {} }]); return; }
+    const cur = this.pos, side = _t('Side {s}', { s: this.cass.side });
+    if (!pts.length) { menu($('#dkList'), _t('{side}: no recordings', { side }), [{ label: _t('This side is empty'), sub: _t('REC and PLAY record'), action: () => {} }]); return; }
     const hms = p => p >= 3600 ? Math.floor(p / 3600) + ':' + fmtTime(p % 3600).padStart(5, '0') : fmtTime(p); // long Spotify tapes: hours
     let now = null;
     const items = pts.map((p, i) => {
       const nx = Math.min(pts[i + 1] ?? Infinity, end(p)), on = cur >= p - .5 && cur < nx; if (on) now = i;
-      return { label: (on ? '▶ ' : '') + (i + 1) + '. ' + (this.titleAt(p + .6) || 'Aufnahme'), sub: 'bei ' + hms(p) + ' · ' + fmtTime(nx - p), action: () => this.goTo(p) };
+      return { label: (on ? '▶ ' : '') + (i + 1) + '. ' + (this.titleAt(p + .6) || _t('Recording')), sub: _t('at {t}', { t: hms(p) }) + ' · ' + fmtTime(nx - p), action: () => this.goTo(p) };
     });
     listMenu($('#dkList'), (Cass.title(this.cass) || this.cass.name) + ' · ' + side, items, now);
   },
@@ -286,11 +286,11 @@ const Deck = {
     this.mode = 'rec'; this.recStart = this.pos; this.recT0 = A.now(); this.recDolby = this.cfg.dolby;
     if (this.tap) {
       const c = this.cass, t = new Date(), p2 = n => String(n).padStart(2, '0');
-      const name = c.label ? `${c.label} - Seite ${c.side}` : `${c.name} Seite ${c.side} ${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}-${p2(t.getMinutes())}-${p2(t.getSeconds())}`;
+      const name = c.label ? `${c.label} - ${_t('Side')} ${c.side}` : `${c.name} ${_t('Side')} ${c.side} ${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}-${p2(t.getMinutes())}-${p2(t.getSeconds())}`;
       const r = this.take = { cass: c, side: c.side, chunks: [], pend: [], busy: false, id: null, mp3: null, titles: [] };
       // the MP3 is written while recording: the samples go to the local server in about one-second batches, in order
       r.open = fetch(`/api/rec/start?rate=${A.ctx.sampleRate}&name=${encodeURIComponent(name)}`, { method: 'POST' }).then(x => x.json())
-        .then(j => { if (j.id) r.id = j.id; else this.recErr = j.error; }).catch(() => { this.recErr = 'Server nicht erreichbar'; });
+        .then(j => { if (j.id) r.id = j.id; else this.recErr = j.error; }).catch(() => { this.recErr = _t('Server not reachable'); });
       this.tap.port.postMessage('start');
     }
     this.levels(); this.ui();
@@ -367,46 +367,46 @@ const Deck = {
     if (!this.power) return;
     if (!this.door) { this.toggleDoor(); return; }
     const put = (c, r) => { this.cass = c; this.resetAt = 0; if (r) this.media = r; this.keep(); this.anim(); this.ui(); };
-    menu($('#dkWell'), 'Kassettenfach', [
+    menu($('#dkWell'), _t('Cassette well'), [
       ...Recent.rows('deck', e => this.again(e, put)),
-      this.cass && { label: 'Kassette beschriften…', sub: Cass.title(this.cass) || 'noch unbeschriftet · wird der Name der Aufnahme', action: () => this.labelTape() },
-      this.cass && { label: 'Kassette umdrehen', sub: 'jetzt Seite ' + (this.cass.side === 'A' ? 'B' : 'A'), action: () => { this.cass.side = this.cass.side === 'A' ? 'B' : 'A'; put(this.cass); } },
-      { label: 'Leerkassette Metal C60', action: () => put(this.blank('Metal'), { kind: 'blank', type: 'Metal' }) },
-      { label: 'Leerkassette Chrom C60', action: () => put(this.blank('CrO2'), { kind: 'blank', type: 'CrO2' }) },
-      { label: 'Leerkassette Normal C60', action: () => put(this.blank('Normal'), { kind: 'blank', type: 'Normal' }) },
-      { label: 'Spotify als Kassette…', sub: 'Album, Playlist oder Titel · alles auf Seite A', action: () => SP.menu($('#dkWell'), 'Spotify-Kassette', p => this.spPut(p, put)) },
-      { label: 'Gespeicherte Aufnahme einlegen…', sub: 'MP3 aus „Musik/KAYATO Aufnahmen“', action: () => this.recMenu(put) },
-      this.cass && { label: 'Kassette entnehmen', action: () => put(null, { kind: 'none' }) },
-      { label: 'Klappe schließen', action: () => this.toggleDoor() }
+      this.cass && { label: _t('Label the cassette…'), sub: Cass.title(this.cass) || _t('not labelled yet · becomes the name of the recording'), action: () => this.labelTape() },
+      this.cass && { label: _t('Turn the cassette over'), sub: _t('now side {s}', { s: this.cass.side === 'A' ? 'B' : 'A' }), action: () => { this.cass.side = this.cass.side === 'A' ? 'B' : 'A'; put(this.cass); } },
+      { label: _t('Blank cassette Metal C60'), action: () => put(this.blank('Metal'), { kind: 'blank', type: 'Metal' }) },
+      { label: _t('Blank cassette Chrome C60'), action: () => put(this.blank('CrO2'), { kind: 'blank', type: 'CrO2' }) },
+      { label: _t('Blank cassette Normal C60'), action: () => put(this.blank('Normal'), { kind: 'blank', type: 'Normal' }) },
+      { label: _t('Spotify as a cassette…'), sub: _t('Album, playlist or track · all on side A'), action: () => SP.menu($('#dkWell'), _t('Spotify cassette'), p => this.spPut(p, put)) },
+      { label: _t('Insert a saved recording…'), sub: _t('MP3 from the recordings folder in Music'), action: () => this.recMenu(put) },
+      this.cass && { label: _t('Take out the cassette'), action: () => put(null, { kind: 'none' }) },
+      { label: _t('Close the door'), action: () => this.toggleDoor() }
     ]);
   },
   // write on the label: shown in handwriting, and the name of what is recorded on this cassette
   labelTape() {
     const c = this.cass; if (!c) return;
-    ask($('#dkWell'), 'Kassette beschriften', Cass.title(c), 40, v => { c.label = v; Cass.last = null; this.keep(); this.anim(); }, true);
+    ask($('#dkWell'), _t('Label the cassette'), Cass.title(c), 40, v => { c.label = v; Cass.last = null; this.keep(); this.anim(); }, true);
   },
   // a Spotify tape or a saved recording goes into the well, and onto the list "Zuletzt gewählt" (blank tapes do not)
   spPut(p, put) { put(this.spTape(p), { kind: 'sp', p: { name: p.name, tracks: p.tracks.map(({ title, dur, uri }) => ({ title, dur, uri })) } }); Recent.add('deck', Recent.sp(p)); },
   async recPut(name, put) {
     let buf; try { buf = await this.recLoad(name); } catch (e) { return false; }
-    const c = this.blank('CrO2'); c.name = name.replace(/\.mp3$/i, '').slice(0, 28).toUpperCase(); c.label = name.replace(/\.mp3$/i, '').replace(/ - Seite [AB]( \(\d+\))?$/, '');
+    const c = this.blank('CrO2'); c.name = name.replace(/\.mp3$/i, '').slice(0, 28).toUpperCase(); c.label = name.replace(/\.mp3$/i, '').replace(/ - (Seite|Side) [AB]( \(\d+\))?$/, '');
     this.place(c, 'A', { start: 2, dur: Math.min(buf.duration, 1800 - 2), off: 0, buf, file: name, dolby: this.cfg.dolby, marks: [], title: name.replace(/\.mp3$/i, '') });
     put(c, { kind: 'blank', type: 'CrO2' });
-    Recent.add('deck', { id: 'rec:' + name, label: name.replace(/\.mp3$/i, ''), sub: 'Gespeicherte Aufnahme', rec: name });
+    Recent.add('deck', { id: 'rec:' + name, label: name.replace(/\.mp3$/i, ''), sub: _t('Saved recording'), rec: name });
     return true;
   },
   async again(e, put) { // an earlier choice: the same recording, or the Spotify source fresh
-    if (e.rec) { if (!await this.recPut(e.rec, put)) { Recent.drop('deck', e.id); popup($('#dkWell'), 'Aufnahme nicht mehr vorhanden', () => {}); } return; }
+    if (e.rec) { if (!await this.recPut(e.rec, put)) { Recent.drop('deck', e.id); popup($('#dkWell'), _t('Recording no longer there'), () => {}); } return; }
     if (!await SP.ready($('#dkWell'))) return;
     try { const p = await SP.byRef(e.ref); if (p.tracks.length) this.spPut(p, put); } catch (err) { popup($('#dkWell'), 'Spotify: ' + err.message, () => {}); }
   },
   async recMenu(put) {
     let j; try { j = await (await fetch('/api/recs')).json(); } catch (e) { j = null; }
     const fs = (j && j.files) || [];
-    menu($('#dkWell'), fs.length ? 'Gespeicherte Aufnahmen' : 'Noch keine Aufnahmen gespeichert', fs.slice(0, 40).map(f => ({
-      label: f.name.replace(/\.mp3$/i, ''), sub: (f.size / 1048576).toFixed(1) + ' MB · ' + new Date(f.mtime * 1000).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }),
+    menu($('#dkWell'), fs.length ? _t('Saved recordings') : _t('No recordings saved yet'), fs.slice(0, 40).map(f => ({
+      label: f.name.replace(/\.mp3$/i, ''), sub: (f.size / 1048576).toFixed(1) + ' MB · ' + new Date(f.mtime * 1000).toLocaleString(I18n.lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }),
       action: () => this.recPut(f.name, put)
-    })).concat(j && j.dir ? [{ label: 'Ordner: ' + j.dir.replace(/^\/Users\/[^/]+/, '~'), sub: j.mp3 ? 'MP3 320 kbit/s' : 'ffmpeg fehlt: brew install ffmpeg', action: () => {} }] : []));
+    })).concat(j && j.dir ? [{ label: _t('Folder: ') + j.dir.replace(/^\/Users\/[^/]+/, '~'), sub: j.mp3 ? 'MP3 320 kbit/s' : _t('ffmpeg missing: brew install ffmpeg'), action: () => {} }] : []));
   },
   // CD-deck synchro hooks
   syncReady() { return this.can(); },

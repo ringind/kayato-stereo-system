@@ -22,7 +22,7 @@ async T => {
       MacOut.last = 0; await MacOut.follow(3); await MacOut.follow(1); await MacOut.follow(3); await MacOut.follow(0);
       T.check('A+B gleichzeitig: startet B zusätzlich, A und OFF beenden es', ev.join() === 'start Testgerät,stop,start Testgerät,stop', ev);
       MacOut.map = { 1: null, 2: null, 3: { kind: 'both' } }; MacOut.last = 0; await MacOut.follow(3);
-      T.check('A+B gleichzeitig ohne Wahl für A/B meldet es', /erst für A und für B/.test(MacOut.err), MacOut.err);
+      T.check('A+B gleichzeitig ohne Wahl für A/B meldet es', MacOut.err === _t('A+B together: first choose an output for A and one for B'), MacOut.err);
       MacOut.follow(0);
     } finally { Dual.start = st0; Dual.stop = sp0; }
     // the real second output: the active device by name, played for a moment, then stopped
@@ -39,9 +39,9 @@ async T => {
     const rows = [...document.querySelectorAll('.pop.settings button.opt:not(.chk)')].map(b => b.innerText.replace(/\s+/g, ' '))
       .filter((r, i, all) => i >= all.findIndex(x => x.startsWith('SPEAKERS'))); // the logo rows come first
     const mt = document.querySelector('.pop.settings button.chk');
-    T.check('Einstellungen zeigen „Mac-Ton über den Verstärker“', !!mt && mt.textContent.includes('Mac-Ton') && mt.getAttribute('aria-checked') === String(Mac.st.on), mt && mt.textContent);
+    T.check('Einstellungen zeigen „Mac-Ton über den Verstärker“', !!mt && mt.textContent.includes(_t('Mac sound through the amplifier')) && mt.getAttribute('aria-checked') === String(Mac.st.on), mt && mt.textContent);
     T.check('Einstellungen zeigen SPEAKERS A, B, A+B', rows.filter(r => r.startsWith('SPEAKERS')).length === 3 && /A\b/.test(rows[0]) && rows[2].includes('A+B'), rows);
-    T.check('Einstellungen zeigen den PHONES-Kopfhörer', /^SPEAKERS A/i.test(rows[0]) && /^KOPFHÖRER/i.test(rows[3]), rows);
+    T.check('Einstellungen zeigen den PHONES-Kopfhörer', /^SPEAKERS A/i.test(rows[0]) && rows[3].toUpperCase().startsWith(_t('Headphones').toUpperCase()), rows);
   } finally {
     closePop(); MacOut.set = set0; MacOut.map = keep; store.set('spkOut', keep); MacOut.last = last0; Dual.stop();
   }

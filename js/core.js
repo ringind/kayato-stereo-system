@@ -26,7 +26,7 @@ const Logo = {
   },
   set(data) { // null: back to the standard logo
     store.set('logo', data);
-    if (data != null && store.get('logo', null) !== data) { store.set('logo', null); this.apply(); throw new Error('Bild zu groß zum Speichern'); }
+    if (data != null && store.get('logo', null) !== data) { store.set('logo', null); this.apply(); throw new Error(_t('Picture too large to keep')); }
     this.apply();
   }
 };
@@ -218,7 +218,7 @@ function notice(text, ms = 2200) {
 function askYes(anchor, title, yes) {
   return new Promise(res => {
     let done = false; const end = v => { if (!done) { done = true; res(v); } };
-    const m = menu(anchor, title, [{ label: yes, action: () => end(true) }, { label: 'Abbrechen', action: () => end(false) }]);
+    const m = menu(anchor, title, [{ label: yes, action: () => end(true) }, { label: _t('Cancel'), action: () => end(false) }]);
     new MutationObserver((_, o) => { if (!m.isConnected) { o.disconnect(); end(false); } }).observe(document.body, { childList: true, subtree: true }); // closed by a click elsewhere
   });
 }
@@ -237,7 +237,7 @@ function searchMenu(anchor, title, o) {
   let own = null, hits = [], q = '', t = 0, seq = 0, busy = false, err = '';
   const m = popup(anchor, title, m => {
     const f = document.createElement('form'); f.className = 'srch';
-    const i = document.createElement('input'); i.type = 'search'; i.placeholder = o.placeholder || 'Suchen…'; i.spellcheck = false; i.setAttribute('aria-label', o.placeholder || 'Suchen');
+    const i = document.createElement('input'); i.type = 'search'; i.placeholder = o.placeholder || _t('Search…'); i.spellcheck = false; i.setAttribute('aria-label', o.placeholder || _t('Search'));
     f.append(i); m.append(f);
     const box = document.createElement('div'); box.className = 'srch-list'; m.append(box);
     m._i = i; m._box = box;
@@ -248,7 +248,7 @@ function searchMenu(anchor, title, o) {
   const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const row = it => { const b = document.createElement('button'); b.textContent = it.label; if (it.sub) { const s = document.createElement('small'); s.textContent = it.sub; b.append(s); } b.addEventListener('click', () => { m._chosen = true; closePop(); it.action(); });
     if (it.star) { // ☆/★ at the right: kept as a favourite or not, the menu stays open
-      const st = document.createElement('span'), set = v => { st.textContent = v ? '★' : '☆'; st.classList.toggle('on', v); st.title = v ? 'Aus den Favoriten nehmen' : 'Als Favorit merken'; };
+      const st = document.createElement('span'), set = v => { st.textContent = v ? '★' : '☆'; st.classList.toggle('on', v); st.title = v ? _t('Remove from favourites') : _t('Keep as a favourite'); };
       st.className = 'star'; st.setAttribute('role', 'button'); set(it.star.on); b.prepend(st);
       st.addEventListener('click', e => { e.stopPropagation(); set(it.star.toggle()); });
     }
@@ -258,12 +258,12 @@ function searchMenu(anchor, title, o) {
     if (curPop !== m) return;
     const box = m._box, n = norm(q), words = n.split(/\s+/).filter(Boolean); box.replaceChildren();
     const fit = it => words.every(w => norm(it.label + ' ' + (it.sub || '')).includes(w));
-    const rc = (o.recent || []).filter(fit); if (rc.length) { box.append(head('Zuletzt gewählt')); rc.forEach(it => box.append(row(it))); }
+    const rc = (o.recent || []).filter(fit); if (rc.length) { box.append(head(_t('Recently chosen'))); rc.forEach(it => box.append(row(it))); }
     if (!q && o.top) o.top.forEach(it => box.append(row(it)));
-    if (own === null) box.append(head('Lädt …'));
-    else { const l = own.filter(fit); if (l.length) { box.append(head(o.ownTitle)); l.forEach(it => box.append(row(it))); } else box.append(head(q ? o.ownTitle + ': nichts gefunden' : o.ownTitle + ': leer')); }
+    if (own === null) box.append(head(_t('Loading …')));
+    else { const l = own.filter(fit); if (l.length) { box.append(head(o.ownTitle)); l.forEach(it => box.append(row(it))); } else box.append(head(q ? _t('{l}: nothing found', { l: o.ownTitle }) : _t('{l}: empty', { l: o.ownTitle }))); }
     const S = o.searchTitle || 'Spotify';
-    if (o.search && q.length >= 2) { box.append(head(busy ? S + '-Suche …' : err ? S + ': ' + err : hits.length ? S + '-Suche' : S + '-Suche: nichts gefunden')); hits.forEach(it => box.append(row(it))); }
+    if (o.search && q.length >= 2) { box.append(head(busy ? _t('{s} search …', { s: S }) : err ? S + ': ' + err : hits.length ? _t('{s} search', { s: S }) : _t('{s} search: nothing found', { s: S }))); hits.forEach(it => box.append(row(it))); }
     (o.foot || []).forEach(it => { if (!q) box.append(row(it)); });
   };
   const run = async () => {
@@ -281,15 +281,15 @@ function searchMenu(anchor, title, o) {
 function listMenu(anchor, title, items, cur, foot) {
   const now = cur != null && items[cur];
   return searchMenu(anchor, title, {
-    ownTitle: items.length + ' Titel', placeholder: 'Titel oder Interpret suchen', load: () => Promise.resolve(items), foot,
-    top: now && items.length > 12 ? [{ ...now, label: 'Läuft: ' + now.label.replace(/^▶ /, '') }] : null
+    ownTitle: _t.n(items.length, '{n} track', '{n} tracks'), placeholder: _t('Search for a title or artist'), load: () => Promise.resolve(items), foot,
+    top: now && items.length > 12 ? [{ ...now, label: _t('Playing: ') + now.label.replace(/^▶ /, '') }] : null
   });
 }
 function ask(anchor, title, value, max, cb, keepCase) {
   popup(anchor, title, m => {
     const f = document.createElement('form');
     const i = document.createElement('input'); i.value = value; i.maxLength = max; i.spellcheck = false;
-    const b = document.createElement('button'); b.textContent = 'Speichern';
+    const b = document.createElement('button'); b.textContent = _t('Save');
     f.append(i, b); m.append(f);
     f.addEventListener('submit', e => { e.preventDefault(); closePop(); cb(keepCase ? i.value.trim() : i.value.toUpperCase()); });
     setTimeout(() => i.focus(), 30);
@@ -313,10 +313,10 @@ const Recent = {
   sp(a) { const r = a && a.ref; return r && { id: 'sp:' + r.kind + ':' + (r.id || ''), label: a.name || r.name, sub: 'Spotify' + (r.sub || a.artist ? ' · ' + (r.sub || a.artist) : ''), ref: { kind: r.kind, id: r.id, name: r.name, sub: r.sub || a.artist || '' } }; },
   files(t, label) {
     const files = t.map(({ key, title, artist }) => ({ key, title, artist }));
-    return { id: 'files:' + files.map(f => f.key).join('|'), label: label || files[0].title + (files.length > 1 ? ' …' : ''), sub: files.length + (files.length > 1 ? ' Dateien' : ' Datei') + (files.length > 1 ? ' · ' + files.slice(1, 3).map(f => f.title).join(', ') + (files.length > 3 ? ' …' : '') : ''), files };
+    return { id: 'files:' + files.map(f => f.key).join('|'), label: label || files[0].title + (files.length > 1 ? ' …' : ''), sub: _t.n(files.length, '{n} file', '{n} files') + (files.length > 1 ? ' · ' + files.slice(1, 3).map(f => f.title).join(', ') + (files.length > 3 ? ' …' : '') : ''), files };
   },
   // rows for menu(): a heading, the entries, then a heading for the usual choices; nothing while the list is empty
-  rows(k, use) { const l = this.list(k); return l.length ? [{ head: 'Zuletzt gewählt' }, ...l.map(e => ({ label: e.label, sub: e.sub, action: () => use(e) })), { head: 'Neu' }] : []; },
+  rows(k, use) { const l = this.list(k); return l.length ? [{ head: _t('Recently chosen') }, ...l.map(e => ({ label: e.label, sub: e.sub, action: () => use(e) })), { head: _t('New') }] : []; },
   items(k, use) { return this.list(k).map(e => ({ label: e.label, sub: e.sub, action: () => use(e) })); } // for searchMenu's `recent`
 };
 
@@ -386,7 +386,7 @@ const npText = o => !o ? '' : (o.artist && !(o.title || '').includes(' – ') ? 
 // (without remaster notes like " - 2023 Remaster" or "(Remastered 2011)", and without the stars of radio texts)
 const ytQuery = text => String(text || '').replace(/\s*(?:[-–—]\s*|[(\[]\s*)(?:\d{4}\s+)?(?:digital(?:ly)?\s+)?remaster(?:ed)?\b(?:\s+(?:version|\d{4}))*[)\]]?/gi, '').replace(/\*+/g, ' ').replace(/\s+[–—-]\s+/g, ' ').replace(/\bVarious Artists\b/gi, '').replace(/\s+/g, ' ').trim();
 function ytSearch(text) {
-  const q = ytQuery(text); if (!q) { notice('YT SEARCH: Gerade läuft kein Titel'); return null; }
+  const q = ytQuery(text); if (!q) { notice(_t('YT SEARCH: no track is playing')); return null; }
   const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
   window.open(url, '_blank'); return url;
 }

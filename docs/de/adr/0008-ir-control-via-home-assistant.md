@@ -15,7 +15,7 @@ Broadlink-IR-Sender kann angelernte Befehle senden und Steckdosen schalten.
   Schalter lesen/schalten, IR-Befehl senden. Der Hauptprozess prüft jede Anfrage: nur die eingetragenen `switch.*` und
   `remote.*`, nur die Geräte `pd7700`, `gr777` und `z5500`, Befehlsnamen `[a-z0-9_]`, Wiederholungen 1–30.
 - Die IR-Codes liegen nicht in der App, sondern in Home Assistant; das Repo liefert sie zum Einspielen mit
-  ([ir-steuerung.md](../ir-steuerung.md)).
+  ([ir-control.md](../ir-control.md)).
 - IR ist Einbahn: Die App zeigt, was sie gesendet hat. Der GR-777 folgt der App-Kurve über +/−-Schritte;
   ein ABGLEICH stellt ihn erst auf einen bekannten Stand.
 

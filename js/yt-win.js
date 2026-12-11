@@ -2,6 +2,7 @@
 /* The PDL-50's video window (yt.html): the official YouTube player (IFrame Player API), filling the window.
    The stack that opened the window steers it (play, pause, jump, speed, volume) and hears back from it;
    quality, subtitles and the rest stay in YouTube's own player menu. Size and place are kept for next time. */
+I18n.apply(); // the loading line in the window's language
 var W = { ready: false, player: null };
 var host = null; // Electron gives this window no `opener`: the stack sets `host` itself (YTW.link), so it must stay a `var`
 const tell = (ev, d) => { try { const h = host || opener; if (h && !h.closed && h.YTW) h.YTW.ev(ev, d, window); } catch (e) {} };

@@ -1,52 +1,59 @@
-# Mitmachen
+# Contributing
 
-Schön, dass du mitmachen willst! Fehler und Ideen gern als **Issue**, Änderungen als **Pull Request**.
-Die Oberfläche und die Doku sind deutsch, Code-Kommentare englisch.
+**English** · [Deutsch](docs/de/CONTRIBUTING.md)
 
-## Eigene Geräte hinzufügen
+Great that you want to join in! Bugs and ideas are welcome as **issues**, changes as **pull requests**.
+The code, its comments and the documentation are in English; the app shows everything around the units in English or
+German, and German versions of the documentation are kept in [docs/de/](docs/de/README.md).
 
-**Wer die App weiterentwickelt, ist ausdrücklich eingeladen, eigene Geräte hinzuzufügen**, etwa einen DAT-Recorder,
-einen CD-Wechsler, ein Doppelkassettendeck, einen Röhrenverstärker, ein Bandgerät oder die IR-Steuerung für die eigene
-Anlage. Die Anlage ist als Baukasten angelegt; ein neues Gerät braucht keine Änderung an den anderen.
+## Adding units of your own
 
-So ist ein Gerät gebaut (Beispiele zum Abschauen: `js/tuner.js` für ein einfaches Gerät, `js/np.js` für ein Zusatzgerät):
+**Anyone developing the app further is explicitly invited to add units of their own**, such as a DAT recorder, a CD
+changer, a twin cassette deck, a valve amplifier, a reel-to-reel or the IR control for their own stack. The stack is
+built as a kit; a new unit needs no change to the others.
 
-1. **Frontplatte** in `index.html`: ein `<section class="unit" id="…">`, 1140 px breit, alle Bedienelemente absolut in px
-   positioniert. Schriften, Farben, Knöpfe und Anzeigen nach [docs/design-system.md](docs/design-system.md), damit das
-   Gerät zu den anderen passt (Schwarz, Silber und Gold, Logo-Platz `.logo`, Modellname `.model`).
-2. **Modul** `js/<gerät>.js` mit einem Objekt, das Zustand, Ton, Anzeige und Bedienung enthält, eingebunden mit
-   `<script>` vor `js/main.js`. Den Zustand mit `store.get/set` speichern, damit er einen Neustart übersteht.
-3. **Ton:** Das Gerät erzeugt einen Web-Audio-Ausgang (`out`) und steckt ihn in `Amp.wire()` (`js/amp.js`) an eine
-   Buchse des A-676 (`Amp.sock.<eingang>`), wie ein Kabel. Ein neuer Eingang kommt in `Amp.INPUTS` und auf den
-   Eingangswahlschalter. Aufnahme, Klangregelung, Equalizer und Pegelangleichung wirken dann von selbst.
-4. **Anmelden:** in `UNITS` in `js/main.js` (Name im Menü „Geräte ▾“, Reihenfolge, Ein- und Ausblenden) und, wenn das
-   Gerät Einstellungen hat, in `DEV` daneben, damit sie in Profilen landen.
-5. **Anleitung:** einen Abschnitt in der Bedienungsanleitung am Ende von `index.html` (Taste `?` in der App).
-6. **Test** `tests/<gerät>.test.js` (Aufbau wie die anderen Tests; ausführen mit `node tests/run.mjs <gerät>`),
-   dazu `CHANGELOG.md` und, wenn das Gerät etwas Neues kann, eine Anforderung in [docs/requirements.md](docs/requirements.md).
-7. Neue Dateien der Oberfläche außerhalb von `js/`, `fonts/` und `assets/` in `WEB` in `desktop/build.mjs` eintragen.
+This is how a unit is built (examples to learn from: `js/tuner.js` for a simple unit, `js/np.js` for an extra unit):
 
-**IR-Geräte:** Befehle in Home Assistant anlernen, die Codes in `ha/broadlink/` ergänzen, das Gerät in `DEVICES` in
-`desktop/ha.js` eintragen und im Modul `HA.send('<device>', '<command>')` aufrufen. Details:
-[docs/ir-steuerung.md](docs/ir-steuerung.md).
+1. **Front panel** in `index.html`: a `<section class="unit" id="…">`, 1140 px wide, all controls placed absolutely in
+   px. Fonts, colours, knobs and displays after [docs/design-system.md](docs/design-system.md), so that the unit fits
+   the others (black, silver and gold, logo place `.logo`, model name `.model`). Printing and displays are English.
+2. **Module** `js/<unit>.js` with an object holding state, sound, display and handling, included with a `<script>`
+   before `js/main.js`. Save the state with `store.get/set` so that it survives a restart.
+3. **Sound:** the unit creates a Web Audio output (`out`) and plugs it into a socket of the A-676 (`Amp.sock.<input>`)
+   in `Amp.wire()` (`js/amp.js`), like a cable. A new input goes into `Amp.INPUTS` and onto the input selector.
+   Recording, tone controls, equalizer and level matching then work by themselves.
+4. **Registering:** in `UNITS` in `js/main.js` (name in the “Units ▾” menu, order, showing and hiding) and, if the unit
+   has settings, in `DEV` next to it, so that they end up in profiles.
+5. **Texts:** everything around the front (menus, hints, tooltips) in English with `_t('…')` and a German entry in
+   `js/i18n-de.js`; tooltips in `index.html` in English (`title`), with the German in `js/i18n-de.js` too
+   ([ADR-0009](docs/adr/0009-two-languages.md)).
+6. **Manual:** a section in the manual at the end of `index.html` (key `?` in the app), in the English and the German block.
+7. **Test** `tests/<unit>.test.js` (built like the other tests; run with `node tests/run.mjs <unit>`; compare texts
+   with `_t('…')`), plus `CHANGELOG.md` and, if the unit can do something new, a requirement in
+   [docs/requirements.md](docs/requirements.md).
+8. Enter new files of the page outside `js/`, `fonts/` and `assets/` in `WEB` in `desktop/build.mjs`.
 
-## Regeln
+**IR devices:** learn the commands in Home Assistant, add the codes in `ha/broadlink/`, enter the device in `DEVICES`
+in `desktop/ha.js` and call `HA.send('<device>', '<command>')` in the module. Details:
+[docs/ir-control.md](docs/ir-control.md).
 
-- **Keine Marken anderer Hersteller** auf den Frontplatten: Geräte tragen das austauschbare Gerätelogo (`.logo`) und
-  eigene Modellnamen. Herstellernamen gehören nur in die Beschreibung, welche Geräte eine IR-Steuerung bedient.
-- **Keine Geheimnisse und keine persönlichen Daten** in Code, Commits oder Bildern (Bildschirmfotos mit Testdaten,
-  ohne eigene Konten).
-- **Sicherheit** der Electron-App bleibt: `contextIsolation`, `sandbox`, keine `nodeIntegration`, Fuses wie in
-  `desktop/build.mjs`. Neue Aufrufe in den Hauptprozess nur über `desktop/preload.js`, mit geprüften Argumenten.
-- **YouTube** nur über den offiziellen IFrame-Player, den Ton nicht abgreifen oder verändern ([ADR-0006](docs/adr/0006-youtube-iframe.md)).
-- Größere Architekturfragen bekommen eine ADR in `docs/adr/`.
+## Rules
 
-## Entwickeln
+- **No trademarks of other makers** on the front panels: units carry the replaceable unit logo (`.logo`) and model
+  names of their own. Maker names belong only in the description of which devices an IR control operates.
+- **No secrets and no personal data** in code, commits or pictures (screenshots with test data, without your own accounts).
+- The Electron app's **security** stays: `contextIsolation`, `sandbox`, no `nodeIntegration`, fuses as in
+  `desktop/build.mjs`. New calls into the main process only via `desktop/preload.js`, with checked arguments.
+- **YouTube** only through the official IFrame player; do not capture or change the sound ([ADR-0006](docs/adr/0006-youtube-iframe.md)).
+- Larger architecture questions get an ADR in `docs/adr/`.
+- Documentation changes go into the English document and its German version in `docs/de/`.
 
-Einrichten, starten, bauen und testen: [docs/development.md](docs/development.md). Kurz:
+## Developing
+
+Setting up, starting, building and testing: [docs/development.md](docs/development.md). In short:
 
 ```bash
 cd desktop && npm ci && npm start
 ```
 
-Mit dem Einreichen eines Beitrags stimmst du zu, dass er unter der [MIT-Lizenz](LICENSE) dieses Projekts steht.
+By submitting a contribution you agree that it is under this project's [MIT License](LICENSE).
