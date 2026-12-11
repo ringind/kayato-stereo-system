@@ -27,6 +27,7 @@ try {
   const css = await fetch(base + '/fonts/fonts.css');
   ok('serves the local fonts', css.ok && (await css.text()).includes('@font-face'));
   ok('no access outside the folder', [403, 404].includes((await fetch(base + '/..%2f..%2fetc%2fpasswd')).status));
+  ok('station homepage: only TuneIn station IDs', (await fetch(base + '/api/ti/home?id=x')).status === 400);
   ok('unknown stream is not forwarded', (await fetch(base + '/api/stream?u=' + encodeURIComponent('http://example.com/x'))).status === 403);
   ok('Spotify: foreign page refused', (await fetch(base + '/api/spotify', { headers: { Origin: 'https://evil.example' } })).status === 403);
   await fetch(base + '/api/spotify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cid: 'x'.repeat(32), evil: 1 }) });

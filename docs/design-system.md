@@ -115,4 +115,5 @@ Order from the top: search field → **“Recently chosen”** (`recent`, if any
 ## 9 Checking
 
 Screenshots from the running app: skill `kayato-run` (`scripts/shot.mjs`); design rules in the workflow: skill `kayato-design`.
+- HOMEPAGE (addition on the F-550RDS): a flat key like YT SEARCH, right next to it; both 72 px wide, from the left edge of MPX MODE to the right edge of RF ATT.
 - YT SEARCH (addition on six units): a flat key (`btn slim`, 6 px type) next to or below the LIST/TITLE key; on the CT-737 a normal key “SEARCH” printed “YOUTUBE” like “TITLE / LIST”.

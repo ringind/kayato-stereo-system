@@ -138,6 +138,21 @@ const Tuner = {
     }, 28);
   },
   stopSeek() { clearInterval(this.seekT); this.seeking = false; this.retune(); this.ui(); },
+  // HOMEPAGE (addition, FR-34): the website TuneIn lists for the station on air, opened in the browser
+  async homeUrl(st) {
+    if (!st || !this.live || !(st.tiId || st.ti)) return '';
+    if (st.home != null) return st.home;
+    try {
+      if (!st.tiId) { const r = await (await fetch('/api/search?q=' + encodeURIComponent(st.ti))).json(); if (!r.length) return ''; st.tiId = r[0].id; }
+      return (st.home = (await (await fetch('/api/ti/home?id=' + st.tiId)).json()).url || '');
+    } catch (e) { return ''; }
+  },
+  async home() {
+    const st = this.st.power && this.sigv > .2 ? this.cur : null;
+    const url = await this.homeUrl(st);
+    if (!/^https?:\/\//i.test(url)) { this.flash('NO SITE'); return ''; }
+    window.open(url, '_blank'); return url;
+  },
   flash(txt, ms = 1600) { this.msg = txt; clearTimeout(this.msgT); this.msgT = setTimeout(() => { this.msg = null; this.ui(); }, ms); this.ui(); },
   pressPreset(i) {
     const s = this.st;
@@ -269,7 +284,7 @@ const Tuner = {
     if (!near(f, this.freq())) this.tune(f, s.band, true);
     let st = this.STATIONS.find(o => o.band === s.band && Math.abs(o.f - f) < .01);
     if (!st) { st = { band: s.band, f, a: .95, b: .95}; this.STATIONS.push(st); }
-    Object.assign(st, { ps: x.name.toUpperCase().replace(/[^A-Z0-9 ÄÖÜ.]/g, '').slice(0, 8), pty: 'POP M', ti: null, tiId: x.id, tiFail: false, now: x.sub, custom: true });
+    Object.assign(st, { ps: x.name.toUpperCase().replace(/[^A-Z0-9 ÄÖÜ.]/g, '').slice(0, 8), pty: 'POP M', ti: null, tiId: x.id, tiFail: false, now: x.sub, home: undefined, custom: true });
     this.saveCustom(); this.playing = undefined; this.retune(); this.memo = true; this.flash('MEMO ?', 2500);
   },
   saveCustom() { store.set('tunerTI', { list: this.STATIONS.filter(o => o.custom).map(({ band, f, ps, tiId }) => ({ band, f, ps, tiId })) }); },
@@ -279,12 +294,13 @@ const Tuner = {
     for (const c of store.get('tunerTI', { list: [] }).list) {
       let st = this.STATIONS.find(o => o.band === c.band && Math.abs(o.f - c.f) < .01);
       if (!st) { st = { band: c.band, f: c.f, a: .95, b: .95}; this.STATIONS.push(st); }
-      Object.assign(st, { ps: c.ps, pty: 'POP M', ti: null, tiId: c.tiId, custom: true });
+      Object.assign(st, { ps: c.ps, pty: 'POP M', ti: null, tiId: c.tiId, home: undefined, custom: true });
     }
     this.live = false;
     fetch('/api/ping').then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) { this.live = true; $('#tuDisplay').style.cursor = 'pointer'; $('#tuDisplay').title = _t('Click: find TuneIn stations (like SEARCH)'); if (s.power) { this.playing = undefined; this.retune(); } this.ui(); } }).catch(() => {}); // switched on before the server answered: now the real station
     on('#tuDisplay', () => this.search());
     on('#tuSearch', () => this.search());
+    on('#tuHome', () => this.home());
     on('#tuPower', () => { s.power = !s.power; this.playing = undefined; this.retune(); this.ui(); this.save(); });
     on('#tuMpx', () => { s.mono = !s.mono; this.levels(); this.ui(); this.save(); });
     on('#tuAnt', () => { s.ant ^= 1; this.retune(); this.ui(); this.save(); });

@@ -115,4 +115,5 @@ Reihenfolge von oben: Suchfeld → **„Zuletzt gewählt“** (`recent`, falls v
 ## 9 Prüfen
 
 Screenshots aus der laufenden App: Skill `kayato-run` (`scripts/shot.mjs`), Gestaltungsregeln im Arbeitsablauf: Skill `kayato-design`.
+- HOMEPAGE (Zusatz am F-550RDS): flache Taste wie YT SEARCH, direkt daneben; beide 72 px breit, von der linken Kante von MPX MODE bis zur rechten Kante von RF ATT.
 - YT SEARCH (Ergänzung an sechs Geräten): flache Taste (`btn slim`, 6 px Schrift) neben oder unter der jeweiligen LIST-/TITLE-Taste; am CT-737 eine normale Taste „SEARCH“ mit Aufdruck „YOUTUBE“ wie „TITLE / LIST“.

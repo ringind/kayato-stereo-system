@@ -588,6 +588,7 @@ Object.assign(I18n.DE, {
   "YouTube search: change the API key": "YouTube-Suche: API-Schlüssel ändern",
   "YouTube video": "YouTube-Video",
   "YT SEARCH: no track is playing": "YT SEARCH: Gerade läuft kein Titel",
+  "HOMEPAGE: opens the website of the station playing now in the browser.": "HOMEPAGE: öffnet die Website des laufenden Senders im Browser.",
   "YT SEARCH: opens a YouTube search in the browser for the artist and title playing now.": "YT SEARCH: öffnet im Browser eine YouTube-Suche nach Interpret und Titel, der gerade läuft.",
   "Z-5500 display": "Z-5500 Anzeige",
   "Zoom in": "Vergrößern",

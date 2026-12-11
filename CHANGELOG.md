@@ -2,6 +2,13 @@
 
 Format after “Keep a Changelog”, versions after Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- F-550RDS: **HOMEPAGE** key (addition next to YT SEARCH) opens the website of the station on air, as TuneIn lists
+  it, in the browser, e.g. for a studio webcam; without one the display shows `NO SITE` (FR-34).
+
 ## [0.6.0] – 2026-12-11
 
 ### Added

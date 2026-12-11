@@ -265,6 +265,12 @@ function createService({ root, fetch: get = globalThis.fetch, recDir = REC_DIR_D
         case '/api/ti/countries': return send(res, await countries());
         case '/api/ti/genres': { const c = q('country'); return send(res, await genres(/^r\d+$/.test(c) ? c : '')); }
         case '/api/ti/find': { const g = q('genre'), c = q('country'); return send(res, await tiFind(q('q').slice(0, 80), /^g\d+$/.test(g) ? g : '', /^r\d+$/.test(c) ? c : '')); }
+        case '/api/ti/home': { // the station's homepage (F-550RDS HOMEPAGE key)
+          const sid = q('id');
+          if (!/^s\d+$/.test(sid)) return send(res, { error: 'bad id' }, 400);
+          const url = String(((await tiSafe('Describe.ashx?id=' + sid))[0] || {}).url || '').trim();
+          return send(res, { url: /^https?:\/\/[^\s]+$/i.test(url) ? url : '' });
+        }
         case '/api/tune': {
           const sid = q('id');
           if (!/^s\d+$/.test(sid)) return send(res, { error: 'bad id' }, 400);
