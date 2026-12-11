@@ -7,6 +7,7 @@
 | [architecture.md](architecture.md) | Woraus besteht sie, wie läuft sie, welche Schnittstellen hat sie? |
 | [adr/](adr/README.md) | Warum wurde etwas so entschieden? |
 | [design-system.md](design-system.md) | Wie sieht die App aus: Farben, Schriften, Bauteile, Regeln? |
+| [faq.md](faq.md) | Etwas geht nicht: Was hilft bei Freigaben, Spotify, AUX und IR-Steuerung? |
 | [permissions.md](permissions.md) | Welche macOS-Berechtigungen braucht sie, und wie erteilt man sie? |
 | [development.md](development.md) | Wie baut, testet und veröffentlicht man sie? |
 | [ir-steuerung.md](ir-steuerung.md) | Wie steuert die App Pioneer- und Logitech-Geräte per IR über Home Assistant? |

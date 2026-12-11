@@ -2,6 +2,13 @@
 
 Format nach „Keep a Changelog“, Versionen nach Semantic Versioning.
 
+## [Unveröffentlicht]
+
+### Doku
+
+- Neue [FAQ und Fehlersuche](docs/faq.md): Freigaben nach einem Update, AUX stumm (Mikrofon), flache
+  Spektrum-Anzeige, Spotify ohne Gerät oder stummgeschaltet, Home Assistant nicht erreichbar.
+
 ## [0.5.0] – 2026-12-10
 
 Erste öffentliche Version.

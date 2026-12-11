@@ -124,7 +124,7 @@ Einige Zusatzfunktionen fragen macOS um Erlaubnis:
 | IR-Steuerung über Home Assistant | Lokales Netzwerk |
 
 Die ersten beiden stehen unter **Systemeinstellungen → Datenschutz & Sicherheit → Bildschirm- & Systemaudioaufnahme**.
-Alles Weitere, auch zum Zurücknehmen: **[docs/permissions.md](docs/permissions.md)**.
+Alles Weitere, auch zum Zurücknehmen: **[docs/permissions.md](docs/permissions.md)**. Wenn etwas nicht geht: **[docs/faq.md](docs/faq.md)**.
 
 ## Wo die Daten liegen
 
@@ -208,6 +208,7 @@ CD-Wechsler, einen Röhrenverstärker oder die IR-Steuerung für die eigene Anla
 | [docs/requirements.md](docs/requirements.md) | Anforderungen (Stakeholder, System, Abnahme, Rückverfolgbarkeit) |
 | [docs/architecture.md](docs/architecture.md) | Bausteine, Laufzeit, Verteilung, Schnittstellen, Qualität, Risiken |
 | [docs/adr/](docs/adr/README.md) | Architekturentscheidungen |
+| [docs/faq.md](docs/faq.md) | FAQ und Fehlersuche: Freigaben, Spotify, AUX, IR-Steuerung |
 | [docs/permissions.md](docs/permissions.md) | macOS-Berechtigungen und ihre Freigabe |
 | [docs/design-system.md](docs/design-system.md) | Gestaltung: Farben, Schriften, Bauteile, Regeln |
 | [docs/development.md](docs/development.md) | Entwickeln, bauen, testen, ausliefern |

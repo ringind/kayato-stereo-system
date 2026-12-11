@@ -1,5 +1,7 @@
 # macOS-Berechtigungen der App „KAYATO Stereo System“
 
+Wenn eine Funktion trotz Freigabe nicht geht: [FAQ und Fehlersuche](faq.md).
+
 Die App läuft ohne besondere Freigaben: Radio, CD, Kassette, Plattenspieler, PDL-50, Spotify-Steuerung und
 YouTube funktionieren sofort. Zwei Zusatzfunktionen brauchen eine Freigabe in den Systemeinstellungen.
 macOS fragt jeweils beim ersten Gebrauch; die App selbst kann Freigaben weder erteilen noch umgehen.
