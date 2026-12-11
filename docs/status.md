@@ -7,7 +7,7 @@ As of: 2026-12-11
 
 ## Version
 
-- **0.7.0** (tag `v0.7.0`, release with disk image): HOMEPAGE, LYRICS and TABS keys. 0.6.0: English and German. First public version: 0.5.0.
+- **0.7.1** (tag `v0.7.1`, release with disk image): deleting the HA token fixed, right-click edit menu. 0.7.0: HOMEPAGE, LYRICS and TABS keys. 0.6.0: English and German. First public version: 0.5.0.
 - What came in each version: [CHANGELOG.md](../CHANGELOG.md).
 
 ## In progress

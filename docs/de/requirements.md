@@ -2,7 +2,7 @@
 
 [English](../requirements.md) · **Deutsch**
 
-Stand: 2026-12-11 · Version 0.7.0 · Status: umgesetzt (siehe Spalte „Nachweis“)
+Stand: 2026-12-11 · Version 0.7.1 · Status: umgesetzt (siehe Spalte „Nachweis“)
 
 Dieses Dokument hält fest, **was** die macOS-App leisten muss und **woran** man erkennt, dass sie es tut.
 Es folgt dem Aufbau von ISO/IEC/IEEE 29148 (Stakeholder-Anforderungen → System-Anforderungen → Abnahme)
