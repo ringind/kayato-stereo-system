@@ -12,8 +12,7 @@ As of: 2026-12-11
 
 ## In progress
 
-- English as the main language of the repo and a bilingual app (English/German, FR-33, ADR-0009): implemented and
-  tested in both languages, committed locally; **not pushed yet** (push only after the maintainer's OK).
+- nothing (last change: English as the main language, bilingual app, FR-33/ADR-0009; pushed 2026-12-11)
 
 ## Open points
 
